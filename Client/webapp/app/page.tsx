@@ -5,6 +5,20 @@ import { addClip, getClipText, getHealth, listClips, type Clip, type Health } fr
 
 const REFRESH_MS = 5000;
 
+const LINES_KEY = "ditto.maxLines";
+const CLOCK_KEY = "ditto.showClock";
+
+const LINES_MIN = 2;
+const LINES_MAX = 99;
+const LINES_DEFAULT = 6;
+
+function clampLines(value: number): number {
+    if (!Number.isFinite(value)) {
+        return LINES_DEFAULT;
+    }
+    return Math.min(LINES_MAX, Math.max(LINES_MIN, Math.trunc(value)));
+}
+
 function formatTime(unixSeconds: number): string {
     const d = new Date(unixSeconds * 1000);
     const now = new Date();
@@ -27,16 +41,51 @@ export default function Page() {
     const [sending, setSending] = useState(false);
     const [loaded, setLoaded] = useState(false);
 
-    // navigator.clipboard is undefined outside a secure context, which is exactly the case when
-    // the dev server is opened over plain HTTP from the phone. Reported plainly rather than
-    // failing silently on tap.
+    // Stored settings. Defaults are used for the first render so the server and client markup
+    // agree, then localStorage is applied once mounted.
+    const [maxLines, setMaxLines] = useState(LINES_DEFAULT);
+    const [showClock, setShowClock] = useState(false);
+
+    // Settings panel, with its own draft values so Cancel genuinely discards.
+    const [settingsOpen, setSettingsOpen] = useState(false);
+    const [draftLines, setDraftLines] = useState(String(LINES_DEFAULT));
+    const [draftClock, setDraftClock] = useState(false);
+
+    // navigator.clipboard is undefined outside a secure context, which is the case when the dev
+    // server is opened over plain HTTP. Reported plainly rather than failing silently on tap.
     const [canCopy, setCanCopy] = useState(true);
 
     const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const composer = useRef<HTMLTextAreaElement | null>(null);
 
     useEffect(() => {
         setCanCopy(typeof navigator !== "undefined" && !!navigator.clipboard);
+
+        try {
+            const storedLines = localStorage.getItem(LINES_KEY);
+            if (storedLines !== null) {
+                setMaxLines(clampLines(Number(storedLines)));
+            }
+            setShowClock(localStorage.getItem(CLOCK_KEY) === "true");
+        } catch {
+            // Private mode or blocked storage. Defaults are fine.
+        }
     }, []);
+
+    // Height is set from script because field-sizing is not in Safari yet. CSS caps it at 80dvh
+    // and takes over with a scrollbar past that.
+    const autosize = useCallback(() => {
+        const el = composer.current;
+        if (!el) {
+            return;
+        }
+        el.style.height = "auto";
+        el.style.height = `${el.scrollHeight}px`;
+    }, []);
+
+    useEffect(() => {
+        autosize();
+    }, [draft, settingsOpen, autosize]);
 
     const refresh = useCallback(async () => {
         try {
@@ -133,68 +182,132 @@ export default function Page() {
         }
     }
 
+    function openSettings() {
+        setDraftLines(String(maxLines));
+        setDraftClock(showClock);
+        setSettingsOpen(true);
+    }
+
+    function cancelSettings() {
+        setSettingsOpen(false);
+    }
+
+    function commitSettings() {
+        const lines = clampLines(Number(draftLines));
+        setMaxLines(lines);
+        setShowClock(draftClock);
+        setSettingsOpen(false);
+
+        try {
+            localStorage.setItem(LINES_KEY, String(lines));
+            localStorage.setItem(CLOCK_KEY, String(draftClock));
+        } catch {
+            // Storage unavailable. The setting still applies for this session.
+        }
+    }
+
     const dittoUp = health?.ditto === "up";
 
     return (
         <main className="app">
-            <header className="split">
-                <div className="stack-tight">
-                    <h1 className="t-title">Ditto</h1>
-                    <div className="split">
-                        <span className="t-meta">
-                            {health ? (dittoUp ? "connected" : "bridge up, Ditto down") : "offline"}
-                        </span>
-                        <span className={dittoUp ? "dot" : "dot dot-off"} />
-                    </div>
-                </div>
-                <button className="btn" onClick={refresh} aria-label="Refresh clips">
-                    Refresh
-                </button>
-            </header>
-
-            <section className="stack">
-                <textarea
-                    className="field"
-                    rows={3}
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    placeholder="Paste or type, then send to Ditto"
-                    aria-label="New clip text"
-                />
-                <div className="split">
-                    <span className="t-meta">{notice ? notice : `${clips.length} clips`}</span>
-                    <button
-                        className="btn btn-accent"
-                        onClick={send}
-                        disabled={sending || !draft.trim()}
-                    >
-                        {sending ? "Sending" : "Send"}
-                    </button>
-                </div>
-                {!canCopy && (
-                    <p className="t-warn">
-                        Tap to copy is unavailable over plain HTTP. Sending to Ditto still works.
-                    </p>
-                )}
-            </section>
-
-            <section className="grid-clips">
+            <section
+                className="grid-clips"
+                style={{ "--clamp-lines": String(maxLines) } as React.CSSProperties}
+            >
                 {loaded && clips.length === 0 && <p className="t-meta pad-3">Nothing here yet.</p>}
 
-                {clips.map((clip) => (
-                    <button
-                        key={clip.id}
-                        className={copiedId === clip.id ? "clip clip-copied" : "clip"}
-                        onClick={() => copyClip(clip)}
-                    >
-                        <span className="split">
-                            <span className="t-meta">{formatTime(clip.date)}</span>
-                            {copiedId === clip.id && <span className="t-accent">copied</span>}
-                        </span>
-                        <span className="t-clip clamp-lines">{clip.text}</span>
-                    </button>
-                ))}
+                {clips.map((clip) => {
+                    const isCopied = copiedId === clip.id;
+                    return (
+                        <button
+                            key={clip.id}
+                            className={isCopied ? "clip clip-copied" : "clip"}
+                            onClick={() => copyClip(clip)}
+                        >
+                            {(showClock || isCopied) && (
+                                <span className="split">
+                                    <span className="t-meta">
+                                        {showClock ? formatTime(clip.date) : ""}
+                                    </span>
+                                    {isCopied && <span className="t-accent">copied</span>}
+                                </span>
+                            )}
+                            <span className="t-clip clamp-lines">{clip.text}</span>
+                        </button>
+                    );
+                })}
             </section>
+
+            <div className="bar">
+                <div className="bar-wide">
+                    {settingsOpen ? (
+                        <div className="settings">
+                            <div className="setting-row">
+                                <input
+                                    className="field field-num"
+                                    type="number"
+                                    inputMode="numeric"
+                                    min={LINES_MIN}
+                                    max={LINES_MAX}
+                                    value={draftLines}
+                                    onChange={(e) => setDraftLines(e.target.value)}
+                                    aria-label="Lines shown per clip"
+                                />
+                           <span className="t-body">Lines shown per clip</span>
+                            </div>
+                            <div className="setting-row">
+                                <input
+                                    className="check"
+                                    type="checkbox"
+                                    checked={draftClock}
+                                    onChange={(e) => setDraftClock(e.target.checked)}
+                                    aria-label="Show clock"
+                                />
+                                <span className="t-body">Show clock</span>
+                            </div>
+                        </div>
+                    ) : (
+                        <>
+                            <textarea
+                                ref={composer}
+                                className="field field-grow"
+                                value={draft}
+                                onChange={(e) => setDraft(e.target.value)}
+                                placeholder="Paste or type, then send to Ditto"
+                                aria-label="New clip text"
+                            />
+                            {!canCopy && (
+                                <p className="t-warn">
+                                    Tap to copy is unavailable over plain HTTP. Sending still works.
+                                </p>
+                            )}
+                        </>
+                    )}
+                </div>
+
+                <button
+                    className="brand"
+                    onClick={settingsOpen ? cancelSettings : openSettings}
+                    aria-label="Settings"
+                >
+                    <span className="t-title">Ditto</span>
+                    <span className={dittoUp ? "dot" : "dot dot-off"} />
+                </button>
+
+                <button className="btn" onClick={settingsOpen ? cancelSettings : refresh}>
+                    {settingsOpen ? "Cancel" : "Refresh"}
+                </button>
+
+                <span className="t-meta">{notice ? notice : `${clips.length} clips`}</span>
+
+                <button
+                    className="btn btn-accent"
+                    onClick={settingsOpen ? commitSettings : send}
+                    disabled={!settingsOpen && (sending || !draft.trim())}
+                >
+                    {settingsOpen ? "OK" : sending ? "Sending" : "Send"}
+                </button>
+            </div>
         </main>
     );
 }

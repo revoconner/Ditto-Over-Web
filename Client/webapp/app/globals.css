@@ -102,11 +102,13 @@ textarea {
 
 /* ------------------------------------------------- layout ------------------------------------------------- */
 
-/* Fills the viewport and gives the list the only scrollable region. dvh rather than vh so the
-   Safari address bar does not clip the composer. */
+/* Fills the viewport and gives the list the only scrollable region. The bar is the last row of a
+   fixed height grid, which pins it to the bottom without position sticky. minmax(0, 1fr) on the
+   list lets it shrink when the composer grows. dvh rather than vh so the Safari address bar does
+   not clip the bar. */
 .app {
     display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
     height: 100dvh;
     gap: var(--sp-3);
     /* viewport-fit is cover, so the insets keep content clear of the notch and home indicator
@@ -148,6 +150,54 @@ textarea {
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
+}
+
+/* The combined bottom bar. Four columns on the lower row, with the composer or the settings
+   panel spanning the full width above it. The third column is the flexible one, so the two
+   buttons and the brand keep their natural size at 390px. */
+.bar {
+    display: grid;
+    grid-template-columns: auto  minmax(5.125rem, 1fr)  auto  minmax(5.125rem, 1fr);
+    gap: var(--sp-2);
+    align-items: center;
+}
+
+/* Full width row inside the bar, for the composer and the settings panel. */
+.bar-wide {
+    grid-column: 1 / -1;
+}
+
+/* Name plus status dot, treated as one tap target that opens settings. */
+.brand {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: var(--sp-1);
+    align-items: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Settings panel, replacing the composer in place. */
+.settings {
+    display: grid;
+    gap: var(--sp-5);
+    align-content: start;
+    grid-template-columns: repeat(2, auto);
+}
+
+/* .setting-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--sp-2);
+    align-items: center;
+} */
+.setting-row {
+  gap: var(--sp-2);
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: baseline;
+  display: grid;
+place-items: center;
 }
 
 /* Padding classes, 4 only. */
@@ -226,10 +276,11 @@ textarea {
     color: var(--ac-2);
 }
 
-/* Caps the preview height without hiding that more text exists. */
+/* Caps the preview height without hiding that more text exists. The line count comes from the
+   stored setting, applied as a custom property on the list container. */
 .clamp-lines {
     display: -webkit-box;
-    -webkit-line-clamp: 6;
+    -webkit-line-clamp: var(--clamp-lines, 6);
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
@@ -287,6 +338,26 @@ textarea {
 
 .field:focus-visible {
     background: var(--bg-2);
+}
+
+/* Grows with its content from three lines up to 80dvh, then scrolls. The height itself is set
+   from script on input, because field-sizing is not in Safari yet and this has to work there
+   first. dvh rather than vh so the Safari address bar does not make it overshoot. */
+.field-grow {
+    min-height: calc(var(--fs-base) * 1.45 * 3 + var(--sp-2) * 2);
+    max-height: 80dvh;
+    overflow-y: auto;
+}
+
+.field-num {
+    width: clamp(4rem, 3.5rem + 2vw, 6rem);
+    text-align: center;
+}
+
+.check {
+    width: var(--sp-4);
+    height: var(--sp-4);
+    accent-color: var(--ac-1);
 }
 
 /* A whole clip row is the tap target, so it is a button element rather than a div. */
