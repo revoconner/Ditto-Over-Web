@@ -1,0 +1,173 @@
+"""LAN facing bridge between the phone and the modified Ditto.
+
+Terminates TLS, enforces a client allowlist, and proxies to Ditto's loopback surface. It holds no
+clipboard logic of its own, deliberately: Ditto owns every write, and this process owns the
+network boundary.
+
+Run with run.ps1, or directly:
+    dwvenv\\Scripts\\python.exe app.py
+"""
+
+import ipaddress
+import logging
+from contextlib import asynccontextmanager
+
+import httpx
+import uvicorn
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
+
+import config
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s",
+)
+log = logging.getLogger("ditto-bridge")
+
+_ranges = [
+    (ipaddress.ip_address(low), ipaddress.ip_address(high))
+    for low, high in config.ALLOWED_RANGES
+]
+
+
+def is_allowed(client_host):
+    """True when the peer address is permitted to use this bridge."""
+    if client_host is None:
+        return False
+
+    if client_host in config.ALLOWED_ADDRESSES:
+        return True
+
+    if not _ranges:
+        return False
+
+    try:
+        address = ipaddress.ip_address(client_host)
+    except ValueError:
+        return False
+
+    # Comparison across address families raises, so guard on version before comparing.
+    return any(
+        low.version == address.version and low <= address <= high
+        for low, high in _ranges
+    )
+
+
+@asynccontextmanager
+async def lifespan(app):
+    """Owns the upstream HTTP client for the life of the process."""
+    app.state.client = httpx.AsyncClient(
+        base_url=config.DITTO_BASE_URL,
+        timeout=config.UPSTREAM_TIMEOUT,
+    )
+    log.info("bridge starting, upstream %s", config.DITTO_BASE_URL)
+    try:
+        yield
+    finally:
+        await app.state.client.aclose()
+        log.info("bridge stopped")
+
+
+app = FastAPI(title="Ditto web bridge", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def restrict_clients(request: Request, call_next):
+    """Rejects non allowlisted peers before any route runs."""
+    client_host = request.client.host if request.client else None
+
+    if not is_allowed(client_host):
+        log.warning("rejected %s for %s", client_host, request.url.path)
+        return JSONResponse({"ok": False, "error": "forbidden"}, status_code=403)
+
+    return await call_next(request)
+
+
+def upstream_unavailable(detail):
+    log.error("upstream unavailable: %s", detail)
+    return JSONResponse(
+        {"ok": False, "error": "ditto unavailable", "detail": str(detail)},
+        status_code=503,
+    )
+
+
+@app.get("/api/health")
+async def health(request: Request):
+    """Reports bridge liveness, and whether Ditto behind it is actually answering."""
+    try:
+        response = await request.app.state.client.get("/api/health")
+        return {
+            "ok": True,
+            "bridge": "up",
+            "ditto": "up",
+            "ditto_status": response.status_code,
+        }
+    except httpx.HTTPError as exc:
+        # The bridge itself is fine, so this is a 200 with a truthful body rather than a 503.
+        return {"ok": True, "bridge": "up", "ditto": "down", "detail": str(exc)}
+
+
+@app.get("/api/clips")
+async def list_clips(request: Request, limit: int = config.DEFAULT_CLIP_LIMIT):
+    """Recent clips, newest first. Clamped so a client cannot ask Ditto for the whole history."""
+    if limit < 1:
+        limit = config.DEFAULT_CLIP_LIMIT
+    limit = min(limit, config.MAX_CLIP_LIMIT)
+
+    try:
+        response = await request.app.state.client.get("/api/clips", params={"limit": limit})
+    except httpx.HTTPError as exc:
+        return upstream_unavailable(exc)
+
+    return Response(
+        content=response.content,
+        status_code=response.status_code,
+        media_type="application/json",
+    )
+
+
+@app.post("/api/clips")
+async def add_clip(request: Request):
+    """Pushes text into Ditto. The body is the clip text as UTF-8, matching the Ditto surface."""
+    body = await request.body()
+
+    if not body:
+        return JSONResponse({"ok": False, "error": "empty body"}, status_code=400)
+
+    if len(body) > config.MAX_CLIP_BYTES:
+        return JSONResponse({"ok": False, "error": "clip too large"}, status_code=413)
+
+    try:
+        response = await request.app.state.client.post(
+            "/api/clips",
+            content=body,
+            headers={"Content-Type": "text/plain; charset=utf-8"},
+        )
+    except httpx.HTTPError as exc:
+        return upstream_unavailable(exc)
+
+    return Response(
+        content=response.content,
+        status_code=response.status_code,
+        media_type="application/json",
+    )
+
+
+def main():
+    for path in (config.CERT_FILE, config.KEY_FILE):
+        if not path.is_file():
+            raise SystemExit("Missing certificate file: {0}".format(path))
+
+    uvicorn.run(
+        app,
+        host=config.BRIDGE_HOST,
+        port=config.BRIDGE_PORT,
+        ssl_certfile=str(config.CERT_FILE),
+        ssl_keyfile=str(config.KEY_FILE),
+        log_level="info",
+    )
+
+
+if __name__ == "__main__":
+    main()

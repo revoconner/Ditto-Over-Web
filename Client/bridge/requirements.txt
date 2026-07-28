@@ -1,0 +1,6 @@
+# Versions verified working on 2026-07-29 with Python 3.11.9.
+# Install into the project local venv, not system Python:
+#   dwvenv\Scripts\python.exe -m pip install -r requirements.txt
+fastapi==0.140.13
+uvicorn==0.51.0
+httpx==0.28.1
