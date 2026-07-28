@@ -17,6 +17,7 @@ import uvicorn
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 import config
 
@@ -180,6 +181,16 @@ async def add_clip(request: Request):
         status_code=response.status_code,
         media_type="application/json",
     )
+
+
+# Mounted AFTER every API route, because a mount at "/" would otherwise swallow them. html=True
+# resolves a directory request to its index.html, which is what trailingSlash in the Next config
+# produces. Absent before the first build, and the bridge stays useful as an API in that state.
+if config.WEB_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=config.WEB_DIR, html=True), name="web")
+    log.info("serving web app from %s", config.WEB_DIR)
+else:
+    log.warning("web app not built, %s is missing, serving API only", config.WEB_DIR)
 
 
 def main():

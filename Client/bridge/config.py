@@ -15,6 +15,11 @@ BRIDGE_PORT = 8443
 # The loopback surface exposed by the modified Ditto. See WebBridge.cpp in the fork.
 DITTO_BASE_URL = "http://127.0.0.1:24443"
 
+# The static export produced by `npm run build` in Client\webapp. Serving the page from this same
+# process is what makes the API same origin, which in turn means the page inherits the TLS the
+# clipboard API requires. If this directory is missing the bridge still runs, API only.
+WEB_DIR = Path(__file__).resolve().parent.parent / "webapp" / "out"
+
 # Certificates. These live outside any served directory on purpose.
 CERT_DIR = Path(r"D:\My OpenSource\Ditto\cert")
 CERT_FILE = CERT_DIR / "192.168.50.10+3.pem"
