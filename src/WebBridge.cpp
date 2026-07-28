@@ -177,6 +177,83 @@ static std::string GetRecentClipsJson(int limit)
     return json;
 }
 
+// Reads the full text of one clip. Main.mText is only a description and is truncated, so the
+// real text has to come from the Data table blob.
+//
+// AddToDataTable binds the format buffer straight from GlobalLock with no compression or
+// encryption, so the CF_UNICODETEXT blob is raw UTF-16LE including its terminator.
+static bool GetClipText(int id, CString &out)
+{
+    CppSQLite3DB db;
+
+    try
+    {
+        db.open(CGetSetOptions::GetDBPath());
+
+        for (int pass = 0; pass < 2; pass++)
+        {
+            const bool unicodePass = (pass == 0);
+
+            CppSQLite3Query q = db.execQueryEx(
+                _T("SELECT ooData FROM Data WHERE lParentID = %d AND strClipBoardFormat = '%s' LIMIT 1"),
+                id,
+                unicodePass ? _T("CF_UNICODETEXT") : _T("CF_TEXT"));
+
+            if (q.eof())
+            {
+                continue;
+            }
+
+            int byteLen = 0;
+            const unsigned char *pData = q.getBlobField(_T("ooData"), byteLen);
+
+            if (pData == NULL || byteLen <= 0)
+            {
+                continue;
+            }
+
+            if (unicodePass)
+            {
+                const wchar_t *pText = (const wchar_t *)pData;
+                const int maxChars = byteLen / sizeof(wchar_t);
+
+                // The stored length includes the terminator, and the buffer is not guaranteed to
+                // be terminated, so scan rather than trusting either.
+                int chars = 0;
+                while (chars < maxChars && pText[chars] != L'\0')
+                {
+                    chars++;
+                }
+
+                out = CStringW(pText, chars);
+            }
+            else
+            {
+                const char *pText = (const char *)pData;
+                int chars = 0;
+                while (chars < byteLen && pText[chars] != '\0')
+                {
+                    chars++;
+                }
+
+                out = CTextConvert::AnsiToUnicode(CStringA(pText, chars));
+            }
+
+            db.close();
+            return true;
+        }
+
+        db.close();
+    }
+    catch (CppSQLite3Exception &e)
+    {
+        Log(StrF(_T("WebBridge: clip text query failed for id %d: %s"), id, (LPCTSTR)e.errorMessage()));
+        return false;
+    }
+
+    return false;
+}
+
 UINT WebBridgeThread(LPVOID pParam)
 {
     const long port = CWebBridge::GetPort();
@@ -200,6 +277,29 @@ UINT WebBridgeThread(LPVOID pParam)
         }
 
         res.set_content(GetRecentClipsJson(limit), "application/json");
+    });
+
+    // Full text of a single clip, which is what the phone actually needs to copy.
+    server.Get("/api/clips/([0-9]+)", [](const httplib::Request &req, httplib::Response &res)
+    {
+        const int id = atoi(req.matches[1].str().c_str());
+
+        CString text;
+        if (GetClipText(id, text) == false)
+        {
+            res.status = 404;
+            res.set_content("{\"ok\":false,\"error\":\"no text for clip\"}", "application/json");
+            return;
+        }
+
+        char head[64];
+        sprintf_s(head, sizeof(head), "{\"id\":%d,\"text\":\"", id);
+
+        std::string body = head;
+        body += JsonEscape(text);
+        body += "\"}";
+
+        res.set_content(body, "application/json");
     });
 
     // The body is the clip text as UTF-8. Keeping it text/plain avoids needing a JSON parser
