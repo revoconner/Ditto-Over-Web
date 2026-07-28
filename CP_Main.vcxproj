@@ -778,6 +778,7 @@
     <ClCompile Include="src\TrayWnd.cpp" />
     <ClCompile Include="src\UAC_Helper.cpp" />
     <ClCompile Include="src\UAC_Thread.cpp" />
+    <ClCompile Include="src\WebBridge.cpp" />
     <ClCompile Include="src\WildCardMatch.cpp" />
     <ClCompile Include="src\WndEx.cpp" />
   </ItemGroup>
@@ -963,6 +964,7 @@
     <ClInclude Include="src\UAC_Helper.h" />
     <ClInclude Include="src\UAC_Thread.h" />
     <ClInclude Include="src\UnicodeMacros.h" />
+    <ClInclude Include="src\WebBridge.h" />
     <ClInclude Include="src\WildCardMatch.h" />
     <ClInclude Include="src\WndEx.h" />
   </ItemGroup>

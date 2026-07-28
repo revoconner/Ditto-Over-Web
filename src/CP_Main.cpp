@@ -15,6 +15,7 @@
 #include "MainTableFunctions.h"
 #include "ShowTaskBarIcon.h"
 #include "NoDbFrameWnd.h"
+#include "WebBridge.h"
 #include <clocale>
 
 #ifdef _DEBUG
@@ -508,6 +509,7 @@ void CCP_MainApp::AfterMainCreate()
 	g_HotKeys.RegisterAll();
 	StartCopyThread();
 	StartStopServerThread();
+	CWebBridge::Start();
 
 #ifdef UNICODE
 	m_Addins.LoadAll();
@@ -588,6 +590,7 @@ void CCP_MainApp::BeforeMainClose()
 	m_bAppRunning = false;
 	m_bAppExiting = true;
 	g_HotKeys.UnregisterAll();
+	CWebBridge::Stop();
 	StopServerThread();
 	StopCopyThread();
 }
