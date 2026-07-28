@@ -88,9 +88,23 @@ static std::string JsonEscape(const CString &in)
     return JsonEscape(CTextConvert::UnicodeToUTF8(in));
 }
 
-// Builds a clip from text and hands it to Ditto's save thread, which is the same route
-// CopyThread uses. Ownership of the allocation transfers with the message.
-static bool AddTextClip(const CString &text)
+// Builds a clip from text and hands it to Ditto. Ownership transfers with the message in both
+// routes below.
+//
+// The two routes do genuinely different things:
+//
+// WM_CLIPBOARD_COPIED is what CopyThread uses. It only adds the clip to history, so the clip is
+// visible in Ditto but the Windows clipboard is untouched and Ctrl+V still pastes whatever was
+// there before.
+//
+// WM_ADD_TO_DATABASE_FROM_SOCKET is Ditto's LAN receive path. With REMOTE_CLIP_ADD_TO_CLIPBOARD
+// set, the save thread posts WM_LOAD_ClIP_ON_CLIPBOARD once the clip is stored, and the main
+// thread makes it the active clipboard. That handler runs with m_bSendPaste false, so it arms
+// Ctrl+V without pasting into whatever window happens to have focus.
+//
+// Pushing a clip from the phone is a deliberate act, so putting it on the clipboard is the
+// default. It does replace the current clipboard contents, which is the point.
+static bool AddTextClip(const CString &text, bool setOnClipboard)
 {
     if (text.IsEmpty())
     {
@@ -115,6 +129,30 @@ static bool AddTextClip(const CString &text)
     // The trailing true sets the clip description from this format.
     pClip->AddFormat(CF_UNICODETEXT, copy.GetBuffer(nLength), nLength, true);
     copy.ReleaseBuffer();
+
+    if (setOnClipboard)
+    {
+        // The socket path takes a list and reads its flags from lParam.
+        CClipList *pList = new CClipList;
+        if (pList == NULL)
+        {
+            delete pClip;
+            return false;
+        }
+
+        pList->AddTail(pClip);
+
+        if (::PostMessage(theApp.m_MainhWnd, WM_ADD_TO_DATABASE_FROM_SOCKET, (WPARAM)pList,
+            (LPARAM)REMOTE_CLIP_ADD_TO_CLIPBOARD) == FALSE)
+        {
+            // Never queued, so ownership did not transfer. The list destructor frees the clip.
+            delete pList;
+            Log(_T("WebBridge: PostMessage of WM_ADD_TO_DATABASE_FROM_SOCKET failed"));
+            return false;
+        }
+
+        return true;
+    }
 
     if (::PostMessage(theApp.m_MainhWnd, WM_CLIPBOARD_COPIED, (WPARAM)pClip, 0) == FALSE)
     {
@@ -316,7 +354,15 @@ UINT WebBridgeThread(LPVOID pParam)
         CStringA utf8(req.body.c_str(), (int)req.body.size());
         const CString text = CTextConvert::Utf8ToUnicode(utf8);
 
-        if (AddTextClip(text))
+        // Defaults to arming the clipboard. Pass clipboard=0 to add to history only, leaving
+        // whatever is currently on the Windows clipboard alone.
+        bool setOnClipboard = true;
+        if (req.has_param("clipboard"))
+        {
+            setOnClipboard = (req.get_param_value("clipboard") != "0");
+        }
+
+        if (AddTextClip(text, setOnClipboard))
         {
             res.set_content("{\"ok\":true}", "application/json");
         }
