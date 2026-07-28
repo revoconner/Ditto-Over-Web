@@ -35,6 +35,19 @@ ALLOWED_RANGES = [
     ("192.168.50.11", "192.168.50.19"),
 ]
 
+# DEVELOPMENT ONLY. Once the web app ships as a static export served by this same process, the
+# page and the API share an origin and CORS is not involved at all. These entries exist so the
+# Next dev server on port 3000 can be opened from the phone while the UI is being built.
+#
+# Set ENABLE_DEV_CORS to False for the deployed setup. The IP allowlist above is the real access
+# control either way. CORS only tells a browser what it is permitted to do, it stops nothing.
+ENABLE_DEV_CORS = True
+DEV_CORS_ORIGINS = [
+    "http://192.168.50.10:3000",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
+
 # Seconds to wait on the Ditto loopback surface before giving up. Ditto is local, so anything
 # slow means it is wedged rather than busy.
 UPSTREAM_TIMEOUT = 5.0

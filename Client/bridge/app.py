@@ -15,6 +15,7 @@ from contextlib import asynccontextmanager
 import httpx
 import uvicorn
 from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 import config
@@ -71,6 +72,18 @@ async def lifespan(app):
 
 app = FastAPI(title="Ditto web bridge", lifespan=lifespan)
 
+# Added before restrict_clients so that the allowlist ends up the OUTERMOST layer. Starlette
+# wraps later additions around earlier ones, so registering CORS first means a non allowlisted
+# peer is rejected before CORS ever sees it, including on preflight.
+if config.ENABLE_DEV_CORS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=config.DEV_CORS_ORIGINS,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["*"],
+    )
+    log.info("dev CORS enabled for %s", config.DEV_CORS_ORIGINS)
+
 
 @app.middleware("http")
 async def restrict_clients(request: Request, call_next):
@@ -117,6 +130,21 @@ async def list_clips(request: Request, limit: int = config.DEFAULT_CLIP_LIMIT):
 
     try:
         response = await request.app.state.client.get("/api/clips", params={"limit": limit})
+    except httpx.HTTPError as exc:
+        return upstream_unavailable(exc)
+
+    return Response(
+        content=response.content,
+        status_code=response.status_code,
+        media_type="application/json",
+    )
+
+
+@app.get("/api/clips/{clip_id}")
+async def get_clip(request: Request, clip_id: int):
+    """Full text of one clip. The list endpoint returns truncated descriptions, not clip text."""
+    try:
+        response = await request.app.state.client.get("/api/clips/{0}".format(clip_id))
     except httpx.HTTPError as exc:
         return upstream_unavailable(exc)
 
