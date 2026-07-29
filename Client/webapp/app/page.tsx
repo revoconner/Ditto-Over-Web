@@ -1,7 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { addClip, getClipText, getHealth, listClips, type Clip, type Health } from "@/lib/api";
+import {
+    addClip,
+    clipImageUrl,
+    getClipImage,
+    getClipText,
+    getHealth,
+    listClips,
+    type Clip,
+    type Health,
+} from "@/lib/api";
 
 const REFRESH_MS = 5000;
 
@@ -141,17 +150,31 @@ export default function Page() {
             return;
         }
 
+        if (!clip.hasText && !clip.hasImage) {
+            setNotice("This clip has no text or image to copy.");
+            return;
+        }
+
         try {
-            // The full text has to be fetched, but Safari rejects writeText when anything is
+            // The data has to be fetched, but Safari rejects a clipboard write when anything is
             // awaited first, because the user gesture is spent by then. Handing a promise to
             // ClipboardItem is the supported way to stay inside the gesture.
             if (typeof ClipboardItem !== "undefined") {
-                const item = new ClipboardItem({
-                    "text/plain": getClipText(clip.id).then(
-                        (text) => new Blob([text], { type: "text/plain" })
-                    ),
-                });
+                // image/png is the only image type Safari accepts here. Ditto stores a PNG next
+                // to every CF_DIB, so nothing has to be converted.
+                const item = clip.hasImage
+                    ? new ClipboardItem({ "image/png": getClipImage(clip.id) })
+                    : new ClipboardItem({
+                          "text/plain": getClipText(clip.id).then(
+                              (text) => new Blob([text], { type: "text/plain" })
+                          ),
+                      });
+
                 await navigator.clipboard.write([item]);
+            } else if (clip.hasImage) {
+                // No ClipboardItem means no way to put an image on the clipboard at all.
+                setNotice("This browser cannot copy images.");
+                return;
             } else {
                 const text = await getClipText(clip.id);
                 await navigator.clipboard.writeText(text);
@@ -232,7 +255,18 @@ export default function Page() {
                                     {isCopied && <span className="t-accent">copied</span>}
                                 </span>
                             )}
-                            <span className="t-clip clamp-lines">{clip.text}</span>
+                            {clip.hasImage ? (
+                                /* eslint-disable-next-line @next/next/no-img-element */
+                                <img
+                                    className="clip-img"
+                                    src={clipImageUrl(clip.id)}
+                                    alt="Clipboard image"
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                            ) : (
+                                <span className="t-clip clamp-lines">{clip.text}</span>
+                            )}
                         </button>
                     );
                 })}

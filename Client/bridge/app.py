@@ -156,6 +156,23 @@ async def get_clip(request: Request, clip_id: int):
     )
 
 
+@app.get("/api/clips/{clip_id}/image")
+async def get_clip_image(request: Request, clip_id: int):
+    """PNG for one clip. Ditto stores a PNG next to every CF_DIB, so no conversion is involved."""
+    try:
+        response = await request.app.state.client.get("/api/clips/{0}/image".format(clip_id))
+    except httpx.HTTPError as exc:
+        return upstream_unavailable(exc)
+
+    # Pass the upstream content type through, so a 404 stays JSON rather than being mislabelled
+    # as a PNG the browser then fails to decode.
+    return Response(
+        content=response.content,
+        status_code=response.status_code,
+        media_type=response.headers.get("content-type", "image/png"),
+    )
+
+
 @app.post("/api/clips")
 async def add_clip(request: Request):
     """Pushes text into Ditto. The body is the clip text as UTF-8, matching the Ditto surface."""

@@ -382,6 +382,21 @@ place-items: center;
     background: var(--ac-4);
 }
 
+/* Thumbnail for an image clip.
+   The max-height is not a layout cap in the sense the guidelines rule out. Without it a single
+   tall screenshot, and they are commonly 1279px tall, fills the whole scroll area and buries
+   every other clip. Width is still unconstrained and fills the card. Cropping from the top keeps
+   the useful part of a screenshot visible. */
+.clip-img {
+    display: block;
+    width: 100%;
+    max-height: clamp(8rem, 6rem + 16vh, 20rem);
+    object-fit: cover;
+    object-position: top;
+    border-radius: var(--r-small);
+    background: var(--bg-2);
+}
+
 .dot {
     width: var(--sp-2);
     height: var(--sp-2);

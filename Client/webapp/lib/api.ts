@@ -7,6 +7,10 @@ export type Clip = {
     id: number;
     date: number;
     text: string;
+    // What the row can actually do when tapped. An image clip has no text format at all, and its
+    // description is the literal string "CF_DIB", so without these it renders as a broken row.
+    hasImage: boolean;
+    hasText: boolean;
 };
 
 export type Health = {
@@ -52,6 +56,21 @@ export async function getClipText(id: number): Promise<string> {
     }
     const body = await res.json();
     return body.text ?? "";
+}
+
+// Used as an <img> src for the thumbnail. Relative in the export, absolute in dev.
+export function clipImageUrl(id: number): string {
+    return `${BASE}/api/clips/${id}/image`;
+}
+
+// Returns the raw PNG. Handed to ClipboardItem as a promise so the Safari user gesture survives,
+// same reasoning as the text path.
+export async function getClipImage(id: number): Promise<Blob> {
+    const res = await fetch(`${BASE}/api/clips/${id}/image`, { cache: "no-store" });
+    if (!res.ok) {
+        throw new Error(await readError(res));
+    }
+    return res.blob();
 }
 
 export async function addClip(text: string): Promise<void> {
