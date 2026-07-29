@@ -160,6 +160,11 @@ textarea {
     grid-template-columns: auto  minmax(5.125rem, 1fr)  auto  minmax(5.125rem, 1fr);
     gap: var(--sp-2);
     align-items: center;
+    /* The one place a border earns its keep. Without it the bar and the scrolling list read as
+       one surface, and clips scroll up to the composer with nothing marking the boundary. A
+       hairline stays 1px rather than scaling, since sub pixel borders render inconsistently. */
+    border-top: 1px solid var(--bg-3);
+    padding-top: var(--sp-3);
 }
 
 /* Full width row inside the bar, for the composer and the settings panel. */

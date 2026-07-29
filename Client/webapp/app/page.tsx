@@ -66,6 +66,22 @@ export default function Page() {
 
     const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const composer = useRef<HTMLTextAreaElement | null>(null);
+    const list = useRef<HTMLElement | null>(null);
+
+    // The list runs oldest to newest so the newest sits against the composer, chat style. That
+    // only reads correctly if the view stays pinned to the bottom, but yanking someone back down
+    // while they are reading older clips would be worse. So it only auto scrolls when they were
+    // already at the bottom.
+    const pinnedToBottom = useRef(true);
+
+    function onListScroll() {
+        const el = list.current;
+        if (!el) {
+            return;
+        }
+        const fromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+        pinnedToBottom.current = fromBottom < 48;
+    }
 
     useEffect(() => {
         setCanCopy(typeof navigator !== "undefined" && !!navigator.clipboard);
@@ -135,6 +151,13 @@ export default function Page() {
             }
         };
     }, []);
+
+    useEffect(() => {
+        const el = list.current;
+        if (el && pinnedToBottom.current) {
+            el.scrollTop = el.scrollHeight;
+        }
+    }, [clips]);
 
     function flagCopied(id: number) {
         setCopiedId(id);
@@ -234,12 +257,16 @@ export default function Page() {
     return (
         <main className="app">
             <section
+                ref={list}
                 className="grid-clips"
+                onScroll={onListScroll}
                 style={{ "--clamp-lines": String(maxLines) } as React.CSSProperties}
             >
                 {loaded && clips.length === 0 && <p className="t-meta pad-3">Nothing here yet.</p>}
 
-                {clips.map((clip) => {
+                {/* Reversed for display only. The API stays newest first, which is the sane
+                    contract, and the chat ordering is a presentation decision. */}
+                {clips.slice().reverse().map((clip) => {
                     const isCopied = copiedId === clip.id;
                     return (
                         <button
