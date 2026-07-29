@@ -1,0 +1,394 @@
+/* Single consolidated stylesheet. Everything reusable is a class, so the app markup carries no
+   ad hoc styling. Treat this as a small framework rather than a page stylesheet. */
+
+/* ------------------------------------------------- tokens ------------------------------------------------- */
+
+:root {
+    /* Colour is defined once per role as HSL components, then every variation is derived with
+       calc. Nothing below hardcodes a colour. */
+    --bg-h: 0;
+    --bg-s: 0%;
+    --bg-l: 0%;
+
+    --tx-h: 0;
+    --tx-s: 0%;
+    --tx-l: 100%;
+
+    --ac-h: 158;
+    --ac-s: 72%;
+    --ac-l: 48%;
+
+    /* Background, 4 steps. bg-0 is true black for OLED. */
+    --bg-0: hsl(var(--bg-h) var(--bg-s) var(--bg-l));
+    --bg-1: hsl(var(--bg-h) var(--bg-s) calc(var(--bg-l) + 7%));
+    --bg-2: hsl(var(--bg-h) var(--bg-s) calc(var(--bg-l) + 12%));
+    --bg-3: hsl(var(--bg-h) var(--bg-s) calc(var(--bg-l) + 20%));
+
+    /* Text, 3 steps. */
+    --tx-1: hsl(var(--tx-h) var(--tx-s) var(--tx-l));
+    --tx-2: hsl(var(--tx-h) var(--tx-s) calc(var(--tx-l) - 30%));
+    --tx-3: hsl(var(--tx-h) var(--tx-s) calc(var(--tx-l) - 52%));
+
+    /* Accent, 4 steps. */
+    --ac-1: hsl(var(--ac-h) var(--ac-s) var(--ac-l));
+    --ac-2: hsl(var(--ac-h) var(--ac-s) calc(var(--ac-l) + 14%));
+    --ac-3: hsl(var(--ac-h) calc(var(--ac-s) - 30%) calc(var(--ac-l) - 22%));
+    --ac-4: hsl(var(--ac-h) calc(var(--ac-s) - 45%) calc(var(--ac-l) - 34%));
+
+    /* Radius, 4 values. */
+    --r-small: 0.375rem;
+    --r-norm: 0.75rem;
+    --r-large: 1.25rem;
+    --r-round: 999px;
+
+    /* Space scale, shared by padding and gap. Every value interpolates between its 390px and
+       1920px size, so nothing steps at a breakpoint. */
+    --sp-1: clamp(0.25rem, 0.186rem + 0.261vw, 0.5rem);
+    --sp-2: clamp(0.5rem, 0.436rem + 0.261vw, 0.75rem);
+    --sp-3: clamp(0.75rem, 0.623rem + 0.523vw, 1.25rem);
+    --sp-4: clamp(1rem, 0.745rem + 1.046vw, 2rem);
+    --sp-5: clamp(1.5rem, 1.118rem + 1.569vw, 3rem);
+
+    /* Type scale. body is --fs-base at 1rem minimum, so nothing renders below 16px at 390px,
+       which clears the 15px floor. */
+    --fs-sm: clamp(0.9375rem, 0.922rem + 0.065vw, 1rem);
+    --fs-base: clamp(1rem, 0.968rem + 0.131vw, 1.125rem);
+    --fs-1: clamp(1.25rem, 1.186rem + 0.261vw, 1.5rem);
+    --fs-2: clamp(1.5rem, 1.373rem + 0.523vw, 2rem);
+    --fs-3: clamp(1.875rem, 1.652rem + 0.915vw, 2.75rem);
+
+    --font-sans: "Segoe UI Text", -apple-system, sans-serif;
+
+    color-scheme: dark;
+}
+
+/* ------------------------------------------------- reset ------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    background: var(--bg-0);
+    color: var(--tx-1);
+    font-family: var(--font-sans);
+    font-size: var(--fs-base);
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%; /* solves the ios bug without disabling user zoom level */
+    text-size-adjust: 100%;
+}
+
+button,
+textarea,
+input {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+}
+
+textarea {
+    resize: none;
+}
+
+/* ------------------------------------------------- layout ------------------------------------------------- */
+
+/* Fills the viewport and gives the list the only scrollable region. The bar is the last row of a
+   fixed height grid, which pins it to the bottom without position sticky. minmax(0, 1fr) on the
+   list lets it shrink when the composer grows. dvh rather than vh so the Safari address bar does
+   not clip the bar. */
+.app {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: 100dvh;
+    gap: var(--sp-3);
+    /* viewport-fit is cover, so the insets keep content clear of the notch and home indicator
+       while still letting the background bleed to the edges. */
+    padding-top: max(var(--sp-3), env(safe-area-inset-top));
+    padding-bottom: max(var(--sp-3), env(safe-area-inset-bottom));
+    padding-left: max(var(--sp-3), env(safe-area-inset-left));
+    padding-right: max(var(--sp-3), env(safe-area-inset-right));
+}
+
+/* Vertical stack with a consistent gap. */
+.stack {
+    display: grid;
+    gap: var(--sp-2);
+    align-content: start;
+}
+
+.stack-tight {
+    display: grid;
+    gap: var(--sp-1);
+    align-content: start;
+}
+
+/* Horizontal pairing where the first cell takes the free space. */
+.split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--sp-2);
+    align-items: center;
+}
+
+/* The clip list. auto-fill means one column on a phone and many on a wide screen, with no
+   width breakpoints and no max-width, so a 21:9 display fills properly. */
+.grid-clips {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(clamp(16rem, 14rem + 8vw, 26rem), 1fr));
+    gap: var(--sp-2);
+    align-content: start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* The combined bottom bar. Four columns on the lower row, with the composer or the settings
+   panel spanning the full width above it. The third column is the flexible one, so the two
+   buttons and the brand keep their natural size at 390px. */
+.bar {
+    display: grid;
+    grid-template-columns: auto  minmax(5.125rem, 1fr)  auto  minmax(5.125rem, 1fr);
+    gap: var(--sp-2);
+    align-items: center;
+}
+
+/* Full width row inside the bar, for the composer and the settings panel. */
+.bar-wide {
+    grid-column: 1 / -1;
+}
+
+/* Name plus status dot, treated as one tap target that opens settings. */
+.brand {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: var(--sp-1);
+    align-items: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Settings panel, replacing the composer in place. */
+.settings {
+    display: grid;
+    gap: var(--sp-5);
+    align-content: start;
+    grid-template-columns: repeat(2, auto);
+}
+
+/* .setting-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--sp-2);
+    align-items: center;
+} */
+.setting-row {
+  gap: var(--sp-2);
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: baseline;
+  display: grid;
+place-items: center;
+}
+
+/* Padding classes, 4 only. */
+.pad-1 { padding: var(--sp-1); }
+.pad-2 { padding: var(--sp-2); }
+.pad-3 { padding: var(--sp-3); }
+.pad-4 { padding: var(--sp-4); }
+
+/* Surfaces. */
+.surface {
+    background: var(--bg-1);
+    border-radius: var(--r-norm);
+}
+
+.surface-raised {
+    background: var(--bg-2);
+    border-radius: var(--r-norm);
+}
+
+.divider {
+    border-top: 1px solid var(--bg-3);
+}
+
+/* ------------------------------------------------- typography ------------------------------------------------- */
+
+/* Each class sets every property it cares about, so applying one never leaves a stray
+   inherited line height or colour behind. */
+
+.t-title {
+    font-size: var(--fs-1);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    font-weight: 600;
+    color: var(--tx-1);
+}
+
+.t-body {
+    font-size: var(--fs-base);
+    line-height: 1.5;
+    letter-spacing: 0;
+    font-weight: 400;
+    color: var(--tx-1);
+}
+
+.t-clip {
+    font-size: var(--fs-base);
+    line-height: 1.45;
+    letter-spacing: 0;
+    font-weight: 400;
+    color: var(--tx-2);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.t-meta {
+    font-size: var(--fs-sm);
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+    font-weight: 500;
+    color: var(--tx-3);
+}
+
+.t-accent {
+    font-size: var(--fs-sm);
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+    font-weight: 600;
+    color: var(--ac-1);
+}
+
+.t-warn {
+    font-size: var(--fs-sm);
+    line-height: 1.4;
+    letter-spacing: 0;
+    font-weight: 500;
+    color: var(--ac-2);
+}
+
+/* Caps the preview height without hiding that more text exists. The line count comes from the
+   stored setting, applied as a custom property on the list container. */
+.clamp-lines {
+    display: -webkit-box;
+    -webkit-line-clamp: var(--clamp-lines, 6);
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ------------------------------------------------- controls ------------------------------------------------- */
+
+/* No hover states anywhere. This is a touch surface, so feedback is on :active only. */
+
+.btn {
+    display: grid;
+    place-items: center;
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: var(--r-small);
+    font-size: var(--fs-base);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0;
+    color: var(--tx-1);
+    background: var(--bg-2);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 120ms ease, opacity 120ms ease;
+}
+
+.btn:active {
+    background: var(--bg-3);
+}
+
+.btn-accent {
+    background: var(--ac-1);
+    color: var(--bg-0);
+}
+
+.btn-accent:active {
+    background: var(--ac-2);
+}
+
+.btn:disabled {
+    background: var(--ac-4);
+    color: var(--tx-3);
+    cursor: default;
+}
+
+.field {
+    width: 100%;
+    padding: var(--sp-2);
+    border-radius: var(--r-small);
+    background: var(--bg-1);
+    color: var(--tx-1);
+    font-size: var(--fs-base);
+    line-height: 1.45;
+    outline: none;
+}
+
+.field:focus-visible {
+    background: var(--bg-2);
+}
+
+/* Grows with its content from three lines up to 80dvh, then scrolls. The height itself is set
+   from script on input, because field-sizing is not in Safari yet and this has to work there
+   first. dvh rather than vh so the Safari address bar does not make it overshoot. */
+.field-grow {
+    min-height: calc(var(--fs-base) * 1.45 * 3 + var(--sp-2) * 2);
+    max-height: 80dvh;
+    overflow-y: auto;
+}
+
+.field-num {
+    width: clamp(4rem, 3.5rem + 2vw, 6rem);
+    text-align: center;
+}
+
+.check {
+    width: var(--sp-4);
+    height: var(--sp-4);
+    accent-color: var(--ac-1);
+}
+
+/* A whole clip row is the tap target, so it is a button element rather than a div. */
+.clip {
+    display: grid;
+    gap: var(--sp-1);
+    padding: var(--sp-3);
+    border-radius: var(--r-norm);
+    background: var(--bg-1);
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 120ms ease;
+}
+
+.clip:active {
+    background: var(--bg-2);
+}
+
+.clip-copied {
+    background: var(--ac-4);
+}
+
+.dot {
+    width: var(--sp-2);
+    height: var(--sp-2);
+    border-radius: var(--r-round);
+    background: var(--ac-1);
+}
+
+.dot-off {
+    background: var(--tx-3);
+}
