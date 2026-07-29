@@ -14,7 +14,9 @@
 #include "Options.h"
 #include "Clip.h"
 #include "Misc.h"
+#include "BitmapHelper.h"
 #include "..\Shared\TextConvert.h"
+#include <atlimage.h>
 
 // httplib uses std::min and std::max, which collide with the min and max macros that come in
 // with windows.h. Suppress them across this include only, then restore.
@@ -307,6 +309,184 @@ static bool GetClipText(int id, CString &out)
     return false;
 }
 
+static bool IsPngData(const std::string &bytes)
+{
+    static const unsigned char signature[8] = { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
+    return bytes.size() >= sizeof(signature) &&
+        memcmp(bytes.data(), signature, sizeof(signature)) == 0;
+}
+
+// Re-encodes a decoded image as PNG, using the same GDI+ route COleClipSource::PasteAsImage uses.
+static bool EncodeImageToPng(CImage &image, std::string &out)
+{
+    IStream *pOut = NULL;
+    if (FAILED(CreateStreamOnHGlobal(NULL, TRUE, &pOut)))
+    {
+        return false;
+    }
+
+    bool ok = false;
+
+    if (SUCCEEDED(image.Save(pOut, Gdiplus::ImageFormatPNG)))
+    {
+        const LARGE_INTEGER zero = { 0 };
+        ULARGE_INTEGER size = { 0 };
+
+        pOut->Seek(zero, STREAM_SEEK_END, &size);
+        pOut->Seek(zero, STREAM_SEEK_SET, NULL);
+
+        if (size.QuadPart > 0)
+        {
+            out.resize((size_t)size.QuadPart);
+
+            ULONG read = 0;
+            if (SUCCEEDED(pOut->Read(&out[0], (ULONG)size.QuadPart, &read)) &&
+                read == size.QuadPart)
+            {
+                ok = true;
+            }
+        }
+    }
+
+    pOut->Release();
+    return ok;
+}
+
+// Adds an image clip from encoded image bytes.
+//
+// Ditto stores images as CF_DIB with a PNG alongside. Only the DIB has to be generated, because
+// the PNG we were handed is stored unchanged, which avoids a re-encode and the generation loss
+// that comes with it. Windows apps paste from CF_DIB, so storing only the PNG would produce a
+// clip that looks correct in Ditto and then fails to paste into Paint.
+//
+// The conversion mirrors COleClipSource::PasteAsImage, which loads an image and hands the HBITMAP
+// to CBitmapHelper::hBitmapToDIB. CImage::Load accepts an IStream, so nothing touches disk.
+static bool AddImageClip(const std::string &imageBytes, bool setOnClipboard)
+{
+    if (imageBytes.empty())
+    {
+        return false;
+    }
+
+    if (theApp.m_MainhWnd == NULL)
+    {
+        Log(_T("WebBridge: no main window, cannot add image clip"));
+        return false;
+    }
+
+    HGLOBAL hPngSource = GlobalAlloc(GMEM_MOVEABLE, imageBytes.size());
+    if (hPngSource == NULL)
+    {
+        return false;
+    }
+
+    LPVOID pSource = GlobalLock(hPngSource);
+    if (pSource == NULL)
+    {
+        GlobalFree(hPngSource);
+        return false;
+    }
+    memcpy(pSource, imageBytes.data(), imageBytes.size());
+    GlobalUnlock(hPngSource);
+
+    // TRUE transfers the HGLOBAL to the stream, so it must not be freed separately afterwards.
+    IStream *pStream = NULL;
+    if (FAILED(CreateStreamOnHGlobal(hPngSource, TRUE, &pStream)))
+    {
+        GlobalFree(hPngSource);
+        return false;
+    }
+
+    CImage image;
+    const HRESULT loaded = image.Load(pStream);
+    pStream->Release();
+
+    if (FAILED(loaded))
+    {
+        Log(_T("WebBridge: could not decode the uploaded image"));
+        return false;
+    }
+
+    // iOS hands JPEG out of the photo library, and Ditto's PNG format has to actually contain a
+    // PNG. Anything that is not already PNG is re-encoded here rather than in the browser,
+    // because a photo converted to PNG client side would be several times larger on the wire.
+    std::string png;
+    if (IsPngData(imageBytes))
+    {
+        png = imageBytes;
+    }
+    else if (EncodeImageToPng(image, png) == false)
+    {
+        Log(_T("WebBridge: failed to re-encode the uploaded image as PNG"));
+        return false;
+    }
+
+    HPALETTE hPal = NULL;
+    HANDLE hDib = CBitmapHelper::hBitmapToDIB((HBITMAP)image, BI_RGB, hPal);
+    if (hDib == NULL)
+    {
+        Log(_T("WebBridge: failed to convert the uploaded image to a DIB"));
+        return false;
+    }
+
+    bool ok = false;
+    const LPVOID pDib = GlobalLock(hDib);
+    const SIZE_T dibSize = GlobalSize(hDib);
+
+    if (pDib != NULL && dibSize > 0)
+    {
+        CClip *pClip = new CClip;
+        if (pClip != NULL)
+        {
+            // AddFormat copies the data, so the local buffers can be released below. setDesc on
+            // the DIB matches how Ditto describes its own image clips.
+            pClip->AddFormat(CF_DIB, pDib, (UINT)dibSize, true);
+            pClip->AddFormat(theApp.m_PNG_Format, (void *)png.data(), (UINT)png.size(), false);
+
+            if (setOnClipboard)
+            {
+                CClipList *pList = new CClipList;
+                if (pList != NULL)
+                {
+                    pList->AddTail(pClip);
+
+                    if (::PostMessage(theApp.m_MainhWnd, WM_ADD_TO_DATABASE_FROM_SOCKET,
+                        (WPARAM)pList, (LPARAM)REMOTE_CLIP_ADD_TO_CLIPBOARD) != FALSE)
+                    {
+                        ok = true;
+                    }
+                    else
+                    {
+                        delete pList;
+                    }
+                }
+                else
+                {
+                    delete pClip;
+                }
+            }
+            else if (::PostMessage(theApp.m_MainhWnd, WM_CLIPBOARD_COPIED, (WPARAM)pClip, 0) != FALSE)
+            {
+                ok = true;
+            }
+            else
+            {
+                delete pClip;
+            }
+        }
+    }
+
+    GlobalUnlock(hDib);
+    GlobalFree(hDib);
+
+    if (ok == false)
+    {
+        Log(_T("WebBridge: failed to queue the uploaded image clip"));
+    }
+
+    return ok;
+}
+
 // Reads the PNG for a clip.
 //
 // Every image clip Ditto stores carries a PNG alongside the CF_DIB, and the PNG is dramatically
@@ -354,6 +534,10 @@ UINT WebBridgeThread(LPVOID pParam)
 
     httplib::Server server;
     g_pServer = &server;
+
+    // Screenshots pushed from the phone routinely run to several megabytes, and one measured
+    // clip in this database is a 12 MB PNG. The default cap would reject those.
+    server.set_payload_max_length(64ULL * 1024 * 1024);
 
     server.Get("/api/health", [port](const httplib::Request &, httplib::Response &res)
     {
@@ -411,6 +595,34 @@ UINT WebBridgeThread(LPVOID pParam)
         body += "\"}";
 
         res.set_content(body, "application/json");
+    });
+
+    // Body is the raw encoded image, any format GDI+ can decode. Same reasoning as the text
+    // endpoint, a raw body avoids needing a JSON parser or multipart handling for one payload.
+    server.Post("/api/clips/image", [](const httplib::Request &req, httplib::Response &res)
+    {
+        if (req.body.empty())
+        {
+            res.status = 400;
+            res.set_content("{\"ok\":false,\"error\":\"empty body\"}", "application/json");
+            return;
+        }
+
+        bool setOnClipboard = true;
+        if (req.has_param("clipboard"))
+        {
+            setOnClipboard = (req.get_param_value("clipboard") != "0");
+        }
+
+        if (AddImageClip(req.body, setOnClipboard))
+        {
+            res.set_content("{\"ok\":true}", "application/json");
+        }
+        else
+        {
+            res.status = 500;
+            res.set_content("{\"ok\":false,\"error\":\"add image failed\"}", "application/json");
+        }
     });
 
     // The body is the clip text as UTF-8. Keeping it text/plain avoids needing a JSON parser
