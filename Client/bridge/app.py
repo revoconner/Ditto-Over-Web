@@ -11,18 +11,31 @@ Run with run.ps1, or directly:
 import ipaddress
 import logging
 from contextlib import asynccontextmanager
+from logging.handlers import RotatingFileHandler
 
 import httpx
 import uvicorn
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 import config
 
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s %(message)s",
+    handlers=[
+        # Always log to file. Under pythonw.exe at logon there is no console at all, so this is
+        # the only record of a startup failure.
+        RotatingFileHandler(
+            config.LOG_FILE,
+            maxBytes=config.LOG_MAX_BYTES,
+            backupCount=config.LOG_BACKUPS,
+            encoding="utf-8",
+        ),
+        logging.StreamHandler(),
+    ],
 )
 log = logging.getLogger("ditto-bridge")
 
@@ -155,6 +168,53 @@ async def get_clip(request: Request, clip_id: int):
     )
 
 
+@app.get("/api/clips/{clip_id}/image")
+async def get_clip_image(request: Request, clip_id: int):
+    """PNG for one clip. Ditto stores a PNG next to every CF_DIB, so no conversion is involved."""
+    try:
+        response = await request.app.state.client.get("/api/clips/{0}/image".format(clip_id))
+    except httpx.HTTPError as exc:
+        return upstream_unavailable(exc)
+
+    # Pass the upstream content type through, so a 404 stays JSON rather than being mislabelled
+    # as a PNG the browser then fails to decode.
+    return Response(
+        content=response.content,
+        status_code=response.status_code,
+        media_type=response.headers.get("content-type", "image/png"),
+    )
+
+
+@app.post("/api/clips/image")
+async def add_clip_image(request: Request):
+    """Pushes a PNG into Ditto. Ditto generates the CF_DIB so it pastes into normal Windows apps."""
+    body = await request.body()
+
+    if not body:
+        return JSONResponse({"ok": False, "error": "empty body"}, status_code=400)
+
+    if len(body) > config.MAX_IMAGE_BYTES:
+        return JSONResponse({"ok": False, "error": "image too large"}, status_code=413)
+
+    try:
+        response = await request.app.state.client.post(
+            "/api/clips/image",
+            content=body,
+            headers={"Content-Type": "image/png"},
+            # Decoding and DIB conversion of a large screenshot takes noticeably longer than a
+            # text insert, so the usual short upstream timeout is not appropriate here.
+            timeout=config.IMAGE_TIMEOUT,
+        )
+    except httpx.HTTPError as exc:
+        return upstream_unavailable(exc)
+
+    return Response(
+        content=response.content,
+        status_code=response.status_code,
+        media_type="application/json",
+    )
+
+
 @app.post("/api/clips")
 async def add_clip(request: Request):
     """Pushes text into Ditto. The body is the clip text as UTF-8, matching the Ditto surface."""
@@ -182,19 +242,41 @@ async def add_clip(request: Request):
     )
 
 
-def main():
-    for path in (config.CERT_FILE, config.KEY_FILE):
-        if not path.is_file():
-            raise SystemExit("Missing certificate file: {0}".format(path))
+# Mounted AFTER every API route, because a mount at "/" would otherwise swallow them. html=True
+# resolves a directory request to its index.html, which is what trailingSlash in the Next config
+# produces. Absent before the first build, and the bridge stays useful as an API in that state.
+if config.WEB_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=config.WEB_DIR, html=True), name="web")
+    log.info("serving web app from %s", config.WEB_DIR)
+else:
+    log.warning("web app not built, %s is missing, serving API only", config.WEB_DIR)
 
-    uvicorn.run(
-        app,
-        host=config.BRIDGE_HOST,
-        port=config.BRIDGE_PORT,
-        ssl_certfile=str(config.CERT_FILE),
-        ssl_keyfile=str(config.KEY_FILE),
-        log_level="info",
-    )
+
+def main():
+    try:
+        for path in (config.CERT_FILE, config.KEY_FILE):
+            if not path.is_file():
+                log.error("missing certificate file: %s", path)
+                raise SystemExit(1)
+
+        uvicorn.run(
+            app,
+            host=config.BRIDGE_HOST,
+            port=config.BRIDGE_PORT,
+            ssl_certfile=str(config.CERT_FILE),
+            ssl_keyfile=str(config.KEY_FILE),
+            # log_config=None stops uvicorn installing its own console handlers, so its output
+            # propagates to the root logger and lands in the file alongside ours. Without this,
+            # every uvicorn line including the bind address is lost under pythonw.exe.
+            log_config=None,
+            log_level="info",
+        )
+    except SystemExit:
+        raise
+    except Exception:
+        # Anything unhandled here would otherwise vanish, since there is no console at logon.
+        log.exception("bridge failed to start")
+        raise
 
 
 if __name__ == "__main__":
