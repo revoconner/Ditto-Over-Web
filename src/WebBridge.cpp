@@ -438,10 +438,17 @@ static bool AddImageClip(const std::string &imageBytes, bool setOnClipboard)
         CClip *pClip = new CClip;
         if (pClip != NULL)
         {
-            // AddFormat copies the data, so the local buffers can be released below. setDesc on
-            // the DIB matches how Ditto describes its own image clips.
-            pClip->AddFormat(CF_DIB, pDib, (UINT)dibSize, true);
+            // AddFormat copies the data, so the local buffers can be released below.
+            pClip->AddFormat(CF_DIB, pDib, (UINT)dibSize, false);
             pClip->AddFormat(theApp.m_PNG_Format, (void *)png.data(), (UINT)png.size(), false);
+
+            // Do NOT ask AddFormat to set the description. It calls SetDescFromType BEFORE
+            // appending the format, and SetDescFromType reads m_Formats[0], so on the first call
+            // it runs against an empty list and leaves the description blank. Ditto's own code
+            // only avoids this because SaveFormats requests the description on a later text
+            // format. Calling it here, once both formats are present, yields "CF_DIB" and
+            // matches how Ditto describes image clips it captured itself.
+            pClip->SetDescFromType();
 
             if (setOnClipboard)
             {
