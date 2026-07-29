@@ -7,6 +7,13 @@ of that process is deliberate.
 
 from pathlib import Path
 
+# Under pythonw.exe there is no console, so stdout and stderr go nowhere. Without a file the
+# bridge would fail silently at logon with nothing to diagnose from. Rotated so it cannot grow
+# without bound on a machine that starts it every day.
+LOG_FILE = Path(__file__).resolve().parent / "bridge.log"
+LOG_MAX_BYTES = 1_000_000
+LOG_BACKUPS = 3
+
 # The address this bridge listens on for the LAN. 0.0.0.0 is correct here, since access is
 # controlled by the allowlist below rather than by the bind address.
 BRIDGE_HOST = "0.0.0.0"

@@ -11,6 +11,7 @@ Run with run.ps1, or directly:
 import ipaddress
 import logging
 from contextlib import asynccontextmanager
+from logging.handlers import RotatingFileHandler
 
 import httpx
 import uvicorn
@@ -24,6 +25,17 @@ import config
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s %(message)s",
+    handlers=[
+        # Always log to file. Under pythonw.exe at logon there is no console at all, so this is
+        # the only record of a startup failure.
+        RotatingFileHandler(
+            config.LOG_FILE,
+            maxBytes=config.LOG_MAX_BYTES,
+            backupCount=config.LOG_BACKUPS,
+            encoding="utf-8",
+        ),
+        logging.StreamHandler(),
+    ],
 )
 log = logging.getLogger("ditto-bridge")
 
@@ -241,18 +253,30 @@ else:
 
 
 def main():
-    for path in (config.CERT_FILE, config.KEY_FILE):
-        if not path.is_file():
-            raise SystemExit("Missing certificate file: {0}".format(path))
+    try:
+        for path in (config.CERT_FILE, config.KEY_FILE):
+            if not path.is_file():
+                log.error("missing certificate file: %s", path)
+                raise SystemExit(1)
 
-    uvicorn.run(
-        app,
-        host=config.BRIDGE_HOST,
-        port=config.BRIDGE_PORT,
-        ssl_certfile=str(config.CERT_FILE),
-        ssl_keyfile=str(config.KEY_FILE),
-        log_level="info",
-    )
+        uvicorn.run(
+            app,
+            host=config.BRIDGE_HOST,
+            port=config.BRIDGE_PORT,
+            ssl_certfile=str(config.CERT_FILE),
+            ssl_keyfile=str(config.KEY_FILE),
+            # log_config=None stops uvicorn installing its own console handlers, so its output
+            # propagates to the root logger and lands in the file alongside ours. Without this,
+            # every uvicorn line including the bind address is lost under pythonw.exe.
+            log_config=None,
+            log_level="info",
+        )
+    except SystemExit:
+        raise
+    except Exception:
+        # Anything unhandled here would otherwise vanish, since there is no console at logon.
+        log.exception("bridge failed to start")
+        raise
 
 
 if __name__ == "__main__":
