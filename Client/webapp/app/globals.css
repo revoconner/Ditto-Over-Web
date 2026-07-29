@@ -26,7 +26,7 @@
 
     /* Text, 3 steps. */
     --tx-1: hsl(var(--tx-h) var(--tx-s) var(--tx-l));
-    --tx-2: hsl(var(--tx-h) var(--tx-s) calc(var(--tx-l) - 30%));
+    --tx-2: hsl(var(--tx-h) var(--tx-s) calc(var(--tx-l) - 20%));
     --tx-3: hsl(var(--tx-h) var(--tx-s) calc(var(--tx-l) - 52%));
 
     /* Accent, 4 steps. */
@@ -157,9 +157,20 @@ textarea {
    buttons and the brand keep their natural size at 390px. */
 .bar {
     display: grid;
-    grid-template-columns: auto  minmax(5.125rem, 1fr)  auto  minmax(5.125rem, 1fr);
+    /* brand | refresh | attach | count | send. The count column is the flexible one, so the
+       three icon buttons and Send keep their natural size down to 390px. */
+    /* The count is the ONLY column that should absorb slack. 10ch covers "500 clips" with a
+       character to spare, and 5.125rem is the point below which the Send label starts to crowd.
+       Giving the brand, refresh and attach columns an fr share instead stretches them into wide
+       rectangles with a small icon adrift in the middle once the viewport is large. */
+    grid-template-columns: auto  auto  auto  minmax(10ch, 1fr)  minmax(5.125rem, 3fr);
     gap: var(--sp-2);
     align-items: center;
+    /* The one place a border earns its keep. Without it the bar and the scrolling list read as
+       one surface, and clips scroll up to the composer with nothing marking the boundary. A
+       hairline stays 1px rather than scaling, since sub pixel borders render inconsistently. */
+    border-top: 1px solid var(--bg-3);
+    padding-top: var(--sp-3);
 }
 
 /* Full width row inside the bar, for the composer and the settings panel. */
@@ -167,15 +178,54 @@ textarea {
     grid-column: 1 / -1;
 }
 
-/* Name plus status dot, treated as one tap target that opens settings. */
+/* The app icon doubles as the status indicator and the settings tap target. The online and
+   offline artwork differ only by the dot, so swapping the source is the whole state change. */
 .brand {
     display: grid;
-    grid-template-columns: auto auto;
-    gap: var(--sp-1);
-    align-items: center;
+    place-items: center;
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+}
+
+.brand-icon {
+    display: block;
+    width: clamp(2rem, 1.8rem + 0.85vw, 2.75rem);
+    height: clamp(2rem, 1.8rem + 0.85vw, 2.75rem);
+    border-radius: var(--r-small);
+}
+
+/* Square icon button. Padding rather than a fixed size, so the tap target grows with the icon. */
+.btn-icon {
+    display: grid;
+    place-items: center;
+    padding: var(--sp-2);
+    border-radius: var(--r-small);
+    background: var(--bg-2);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 120ms ease;
+}
+
+.btn-icon:active {
+    background: var(--bg-3);
+}
+
+.btn-icon:disabled {
+    background: var(--ac-4);
+    cursor: default;
+}
+
+.icon {
+    display: block;
+    width: clamp(1.25rem, 1.15rem + 0.42vw, 1.6rem);
+    height: clamp(1.25rem, 1.15rem + 0.42vw, 1.6rem);
+}
+
+/* The file input is driven by the attach button, so it never renders itself. */
+.hidden-input {
+    display: none;
 }
 
 /* Settings panel, replacing the composer in place. */
@@ -382,6 +432,21 @@ place-items: center;
     background: var(--ac-4);
 }
 
+/* Thumbnail for an image clip.
+   The max-height is not a layout cap in the sense the guidelines rule out. Without it a single
+   tall screenshot, and they are commonly 1279px tall, fills the whole scroll area and buries
+   every other clip. Width is still unconstrained and fills the card. Cropping from the top keeps
+   the useful part of a screenshot visible. */
+.clip-img {
+    display: block;
+    width: 100%;
+    max-height: clamp(8rem, 6rem + 16vh, 20rem);
+    object-fit: cover;
+    object-position: top;
+    border-radius: var(--r-small);
+    background: var(--bg-2);
+}
+
 .dot {
     width: var(--sp-2);
     height: var(--sp-2);
@@ -391,4 +456,19 @@ place-items: center;
 
 .dot-off {
     background: var(--tx-3);
+}
+/* -------------------------------- website controls using the classes where needed---------------------------------- */
+/*  if this doesn't work simply delete and rebuild  */
+main.app:has(section.grid-clips) {
+	gap: var(--sp-3);
+	height: 100dvh;
+	padding-top: max(var(--sp-3), env(safe-area-inset-top));
+	padding-bottom: max(var(--sp-3), env(safe-area-inset-bottom));
+	padding-left: max(var(--sp-3), env(safe-area-inset-left));
+	padding-right: max(var(--sp-3), env(safe-area-inset-right));
+	grid-template-rows: auto minmax(10rem, auto);
+	display: grid;
+}
+.grid-clips {
+	align-content: end;
 }

@@ -1,7 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { addClip, getClipText, getHealth, listClips, type Clip, type Health } from "@/lib/api";
+// Imported rather than referenced by URL, because files under app/ are route segments and are
+// not served as static assets. The import gives a hashed emitted file that works in the export.
+import attachIcon from "./attach_icon.svg";
+import dittoOfflineIcon from "./ditto_offline_icon.png";
+import dittoOnlineIcon from "./ditto_online_icon.png";
+import refreshIcon from "./refresh_icon.svg";
+import settingsIcon from "./settings_icon.svg";
+
+import {
+    addClip,
+    addClipImage,
+    clipImageUrl,
+    getClipImage,
+    getClipText,
+    getHealth,
+    listClips,
+    type Clip,
+    type Health,
+} from "@/lib/api";
 
 const REFRESH_MS = 5000;
 
@@ -57,6 +75,23 @@ export default function Page() {
 
     const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const composer = useRef<HTMLTextAreaElement | null>(null);
+    const list = useRef<HTMLElement | null>(null);
+    const filePicker = useRef<HTMLInputElement | null>(null);
+
+    // The list runs oldest to newest so the newest sits against the composer, chat style. That
+    // only reads correctly if the view stays pinned to the bottom, but yanking someone back down
+    // while they are reading older clips would be worse. So it only auto scrolls when they were
+    // already at the bottom.
+    const pinnedToBottom = useRef(true);
+
+    function onListScroll() {
+        const el = list.current;
+        if (!el) {
+            return;
+        }
+        const fromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+        pinnedToBottom.current = fromBottom < 48;
+    }
 
     useEffect(() => {
         setCanCopy(typeof navigator !== "undefined" && !!navigator.clipboard);
@@ -127,6 +162,13 @@ export default function Page() {
         };
     }, []);
 
+    useEffect(() => {
+        const el = list.current;
+        if (el && pinnedToBottom.current) {
+            el.scrollTop = el.scrollHeight;
+        }
+    }, [clips]);
+
     function flagCopied(id: number) {
         setCopiedId(id);
         if (copiedTimer.current) {
@@ -141,17 +183,31 @@ export default function Page() {
             return;
         }
 
+        if (!clip.hasText && !clip.hasImage) {
+            setNotice("This clip has no text or image to copy.");
+            return;
+        }
+
         try {
-            // The full text has to be fetched, but Safari rejects writeText when anything is
+            // The data has to be fetched, but Safari rejects a clipboard write when anything is
             // awaited first, because the user gesture is spent by then. Handing a promise to
             // ClipboardItem is the supported way to stay inside the gesture.
             if (typeof ClipboardItem !== "undefined") {
-                const item = new ClipboardItem({
-                    "text/plain": getClipText(clip.id).then(
-                        (text) => new Blob([text], { type: "text/plain" })
-                    ),
-                });
+                // image/png is the only image type Safari accepts here. Ditto stores a PNG next
+                // to every CF_DIB, so nothing has to be converted.
+                const item = clip.hasImage
+                    ? new ClipboardItem({ "image/png": getClipImage(clip.id) })
+                    : new ClipboardItem({
+                          "text/plain": getClipText(clip.id).then(
+                              (text) => new Blob([text], { type: "text/plain" })
+                          ),
+                      });
+
                 await navigator.clipboard.write([item]);
+            } else if (clip.hasImage) {
+                // No ClipboardItem means no way to put an image on the clipboard at all.
+                setNotice("This browser cannot copy images.");
+                return;
             } else {
                 const text = await getClipText(clip.id);
                 await navigator.clipboard.writeText(text);
@@ -179,6 +235,54 @@ export default function Page() {
             setNotice(err instanceof Error ? err.message : "could not add clip");
         } finally {
             setSending(false);
+        }
+    }
+
+    // Shared by the attach button and by pasting an image into the composer, since both end up
+    // holding a Blob and wanting the same thing to happen to it.
+    async function sendImage(image: Blob) {
+        if (sending) {
+            return;
+        }
+
+        setSending(true);
+        try {
+            await addClipImage(image);
+            setNotice("");
+            await refresh();
+        } catch (err) {
+            setNotice(err instanceof Error ? err.message : "could not add image");
+        } finally {
+            setSending(false);
+        }
+    }
+
+    async function onFilePicked(e: React.ChangeEvent<HTMLInputElement>) {
+        const file = e.target.files?.[0];
+
+        // Cleared immediately so picking the same file twice in a row still fires a change event.
+        e.target.value = "";
+
+        if (file) {
+            await sendImage(file);
+        }
+    }
+
+    // An image pasted into the composer goes straight to Ditto rather than into the text box,
+    // where it would be silently dropped. Text pastes are left alone.
+    async function onComposerPaste(e: React.ClipboardEvent<HTMLTextAreaElement>) {
+        const item = Array.from(e.clipboardData.items).find((i) =>
+            i.type.startsWith("image/")
+        );
+
+        if (!item) {
+            return;
+        }
+
+        const file = item.getAsFile();
+        if (file) {
+            e.preventDefault();
+            await sendImage(file);
         }
     }
 
@@ -211,12 +315,16 @@ export default function Page() {
     return (
         <main className="app">
             <section
+                ref={list}
                 className="grid-clips"
+                onScroll={onListScroll}
                 style={{ "--clamp-lines": String(maxLines) } as React.CSSProperties}
             >
                 {loaded && clips.length === 0 && <p className="t-meta pad-3">Nothing here yet.</p>}
 
-                {clips.map((clip) => {
+                {/* Reversed for display only. The API stays newest first, which is the sane
+                    contract, and the chat ordering is a presentation decision. */}
+                {clips.slice().reverse().map((clip) => {
                     const isCopied = copiedId === clip.id;
                     return (
                         <button
@@ -232,7 +340,18 @@ export default function Page() {
                                     {isCopied && <span className="t-accent">copied</span>}
                                 </span>
                             )}
-                            <span className="t-clip clamp-lines">{clip.text}</span>
+                            {clip.hasImage ? (
+                                /* eslint-disable-next-line @next/next/no-img-element */
+                                <img
+                                    className="clip-img"
+                                    src={clipImageUrl(clip.id)}
+                                    alt="Clipboard image"
+                                    loading="lazy"
+                                    decoding="async"
+                                />
+                            ) : (
+                                <span className="t-clip clamp-lines">{clip.text}</span>
+                            )}
                         </button>
                     );
                 })}
@@ -273,6 +392,7 @@ export default function Page() {
                                 className="field field-grow"
                                 value={draft}
                                 onChange={(e) => setDraft(e.target.value)}
+                                onPaste={onComposerPaste}
                                 placeholder="Paste or type, then send to Ditto"
                                 aria-label="New clip text"
                             />
@@ -288,15 +408,46 @@ export default function Page() {
                 <button
                     className="brand"
                     onClick={settingsOpen ? cancelSettings : openSettings}
-                    aria-label="Settings"
+                    aria-label={dittoUp ? "Settings, Ditto connected" : "Settings, Ditto offline"}
                 >
-                    <span className="t-title">Ditto</span>
-                    <span className={dittoUp ? "dot" : "dot dot-off"} />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                        className="brand-icon"
+                        src={(dittoUp ? dittoOnlineIcon : dittoOfflineIcon).src}
+                        alt=""
+                    />
                 </button>
 
-                <button className="btn" onClick={settingsOpen ? cancelSettings : refresh}>
-                    {settingsOpen ? "Cancel" : "Refresh"}
+                <button
+                    className="btn-icon"
+                    onClick={settingsOpen ? cancelSettings : refresh}
+                    aria-label={settingsOpen ? "Cancel" : "Refresh"}
+                >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                        className="icon"
+                        src={(settingsOpen ? settingsIcon : refreshIcon).src}
+                        alt=""
+                    />
                 </button>
+
+                <button
+                    className="btn-icon"
+                    onClick={() => filePicker.current?.click()}
+                    disabled={settingsOpen || sending}
+                    aria-label="Attach an image"
+                >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img className="icon" src={attachIcon.src} alt="" />
+                </button>
+
+                <input
+                    ref={filePicker}
+                    className="hidden-input"
+                    type="file"
+                    accept="image/*"
+                    onChange={onFilePicked}
+                />
 
                 <span className="t-meta">{notice ? notice : `${clips.length} clips`}</span>
 
