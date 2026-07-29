@@ -173,6 +173,36 @@ async def get_clip_image(request: Request, clip_id: int):
     )
 
 
+@app.post("/api/clips/image")
+async def add_clip_image(request: Request):
+    """Pushes a PNG into Ditto. Ditto generates the CF_DIB so it pastes into normal Windows apps."""
+    body = await request.body()
+
+    if not body:
+        return JSONResponse({"ok": False, "error": "empty body"}, status_code=400)
+
+    if len(body) > config.MAX_IMAGE_BYTES:
+        return JSONResponse({"ok": False, "error": "image too large"}, status_code=413)
+
+    try:
+        response = await request.app.state.client.post(
+            "/api/clips/image",
+            content=body,
+            headers={"Content-Type": "image/png"},
+            # Decoding and DIB conversion of a large screenshot takes noticeably longer than a
+            # text insert, so the usual short upstream timeout is not appropriate here.
+            timeout=config.IMAGE_TIMEOUT,
+        )
+    except httpx.HTTPError as exc:
+        return upstream_unavailable(exc)
+
+    return Response(
+        content=response.content,
+        status_code=response.status_code,
+        media_type="application/json",
+    )
+
+
 @app.post("/api/clips")
 async def add_clip(request: Request):
     """Pushes text into Ditto. The body is the clip text as UTF-8, matching the Ditto surface."""

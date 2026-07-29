@@ -157,7 +157,13 @@ textarea {
    buttons and the brand keep their natural size at 390px. */
 .bar {
     display: grid;
-    grid-template-columns: auto  minmax(5.125rem, 1fr)  auto  minmax(5.125rem, 1fr);
+    /* brand | refresh | attach | count | send. The count column is the flexible one, so the
+       three icon buttons and Send keep their natural size down to 390px. */
+    /* The count is the ONLY column that should absorb slack. 10ch covers "500 clips" with a
+       character to spare, and 5.125rem is the point below which the Send label starts to crowd.
+       Giving the brand, refresh and attach columns an fr share instead stretches them into wide
+       rectangles with a small icon adrift in the middle once the viewport is large. */
+    grid-template-columns: auto  auto  auto  minmax(10ch, 1fr)  minmax(5.125rem, 3fr);
     gap: var(--sp-2);
     align-items: center;
     /* The one place a border earns its keep. Without it the bar and the scrolling list read as
@@ -172,15 +178,54 @@ textarea {
     grid-column: 1 / -1;
 }
 
-/* Name plus status dot, treated as one tap target that opens settings. */
+/* The app icon doubles as the status indicator and the settings tap target. The online and
+   offline artwork differ only by the dot, so swapping the source is the whole state change. */
 .brand {
     display: grid;
-    grid-template-columns: auto auto;
-    gap: var(--sp-1);
-    align-items: center;
+    place-items: center;
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+}
+
+.brand-icon {
+    display: block;
+    width: clamp(2rem, 1.8rem + 0.85vw, 2.75rem);
+    height: clamp(2rem, 1.8rem + 0.85vw, 2.75rem);
+    border-radius: var(--r-small);
+}
+
+/* Square icon button. Padding rather than a fixed size, so the tap target grows with the icon. */
+.btn-icon {
+    display: grid;
+    place-items: center;
+    padding: var(--sp-2);
+    border-radius: var(--r-small);
+    background: var(--bg-2);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 120ms ease;
+}
+
+.btn-icon:active {
+    background: var(--bg-3);
+}
+
+.btn-icon:disabled {
+    background: var(--ac-4);
+    cursor: default;
+}
+
+.icon {
+    display: block;
+    width: clamp(1.25rem, 1.15rem + 0.42vw, 1.6rem);
+    height: clamp(1.25rem, 1.15rem + 0.42vw, 1.6rem);
+}
+
+/* The file input is driven by the attach button, so it never renders itself. */
+.hidden-input {
+    display: none;
 }
 
 /* Settings panel, replacing the composer in place. */

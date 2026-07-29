@@ -60,6 +60,13 @@ UPSTREAM_TIMEOUT = 5.0
 # Refuse absurd clip payloads outright rather than passing them to Ditto.
 MAX_CLIP_BYTES = 1_000_000
 
+# Images are a different order of magnitude. The largest PNG measured in this database is about
+# 12 MB, so 64 MB leaves generous headroom while still refusing anything absurd.
+MAX_IMAGE_BYTES = 64 * 1024 * 1024
+
+# Decoding a large PNG and converting it to a DIB takes noticeably longer than a text insert.
+IMAGE_TIMEOUT = 30.0
+
 # Default and ceiling for how many clips a list request may return.
 DEFAULT_CLIP_LIMIT = 50
 MAX_CLIP_LIMIT = 500

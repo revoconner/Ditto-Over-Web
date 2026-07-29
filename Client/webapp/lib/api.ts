@@ -73,6 +73,20 @@ export async function getClipImage(id: number): Promise<Blob> {
     return res.blob();
 }
 
+// Sends the image exactly as the device produced it. iOS hands out JPEG from the photo library,
+// and Ditto re-encodes to PNG on the PC. Converting in the browser first would work but would
+// inflate a photo several times over before it ever hit the network.
+export async function addClipImage(image: Blob): Promise<void> {
+    const res = await fetch(`${BASE}/api/clips/image`, {
+        method: "POST",
+        headers: { "Content-Type": image.type || "application/octet-stream" },
+        body: image,
+    });
+    if (!res.ok) {
+        throw new Error(await readError(res));
+    }
+}
+
 export async function addClip(text: string): Promise<void> {
     const res = await fetch(`${BASE}/api/clips`, {
         method: "POST",

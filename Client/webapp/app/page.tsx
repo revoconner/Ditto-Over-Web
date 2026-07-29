@@ -1,8 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+// Imported rather than referenced by URL, because files under app/ are route segments and are
+// not served as static assets. The import gives a hashed emitted file that works in the export.
+import attachIcon from "./attach_icon.svg";
+import dittoOfflineIcon from "./ditto_offline_icon.png";
+import dittoOnlineIcon from "./ditto_online_icon.png";
+import refreshIcon from "./refresh_icon.svg";
+import settingsIcon from "./settings_icon.svg";
+
 import {
     addClip,
+    addClipImage,
     clipImageUrl,
     getClipImage,
     getClipText,
@@ -67,6 +76,7 @@ export default function Page() {
     const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const composer = useRef<HTMLTextAreaElement | null>(null);
     const list = useRef<HTMLElement | null>(null);
+    const filePicker = useRef<HTMLInputElement | null>(null);
 
     // The list runs oldest to newest so the newest sits against the composer, chat style. That
     // only reads correctly if the view stays pinned to the bottom, but yanking someone back down
@@ -228,6 +238,54 @@ export default function Page() {
         }
     }
 
+    // Shared by the attach button and by pasting an image into the composer, since both end up
+    // holding a Blob and wanting the same thing to happen to it.
+    async function sendImage(image: Blob) {
+        if (sending) {
+            return;
+        }
+
+        setSending(true);
+        try {
+            await addClipImage(image);
+            setNotice("");
+            await refresh();
+        } catch (err) {
+            setNotice(err instanceof Error ? err.message : "could not add image");
+        } finally {
+            setSending(false);
+        }
+    }
+
+    async function onFilePicked(e: React.ChangeEvent<HTMLInputElement>) {
+        const file = e.target.files?.[0];
+
+        // Cleared immediately so picking the same file twice in a row still fires a change event.
+        e.target.value = "";
+
+        if (file) {
+            await sendImage(file);
+        }
+    }
+
+    // An image pasted into the composer goes straight to Ditto rather than into the text box,
+    // where it would be silently dropped. Text pastes are left alone.
+    async function onComposerPaste(e: React.ClipboardEvent<HTMLTextAreaElement>) {
+        const item = Array.from(e.clipboardData.items).find((i) =>
+            i.type.startsWith("image/")
+        );
+
+        if (!item) {
+            return;
+        }
+
+        const file = item.getAsFile();
+        if (file) {
+            e.preventDefault();
+            await sendImage(file);
+        }
+    }
+
     function openSettings() {
         setDraftLines(String(maxLines));
         setDraftClock(showClock);
@@ -334,6 +392,7 @@ export default function Page() {
                                 className="field field-grow"
                                 value={draft}
                                 onChange={(e) => setDraft(e.target.value)}
+                                onPaste={onComposerPaste}
                                 placeholder="Paste or type, then send to Ditto"
                                 aria-label="New clip text"
                             />
@@ -349,15 +408,46 @@ export default function Page() {
                 <button
                     className="brand"
                     onClick={settingsOpen ? cancelSettings : openSettings}
-                    aria-label="Settings"
+                    aria-label={dittoUp ? "Settings, Ditto connected" : "Settings, Ditto offline"}
                 >
-                    <span className="t-title">Ditto</span>
-                    <span className={dittoUp ? "dot" : "dot dot-off"} />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                        className="brand-icon"
+                        src={(dittoUp ? dittoOnlineIcon : dittoOfflineIcon).src}
+                        alt=""
+                    />
                 </button>
 
-                <button className="btn" onClick={settingsOpen ? cancelSettings : refresh}>
-                    {settingsOpen ? "Cancel" : "Refresh"}
+                <button
+                    className="btn-icon"
+                    onClick={settingsOpen ? cancelSettings : refresh}
+                    aria-label={settingsOpen ? "Cancel" : "Refresh"}
+                >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                        className="icon"
+                        src={(settingsOpen ? settingsIcon : refreshIcon).src}
+                        alt=""
+                    />
                 </button>
+
+                <button
+                    className="btn-icon"
+                    onClick={() => filePicker.current?.click()}
+                    disabled={settingsOpen || sending}
+                    aria-label="Attach an image"
+                >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img className="icon" src={attachIcon.src} alt="" />
+                </button>
+
+                <input
+                    ref={filePicker}
+                    className="hidden-input"
+                    type="file"
+                    accept="image/*"
+                    onChange={onFilePicked}
+                />
 
                 <span className="t-meta">{notice ? notice : `${clips.length} clips`}</span>
 
