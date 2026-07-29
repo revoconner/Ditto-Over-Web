@@ -26,7 +26,7 @@
 
     /* Text, 3 steps. */
     --tx-1: hsl(var(--tx-h) var(--tx-s) var(--tx-l));
-    --tx-2: hsl(var(--tx-h) var(--tx-s) calc(var(--tx-l) - 30%));
+    --tx-2: hsl(var(--tx-h) var(--tx-s) calc(var(--tx-l) - 20%));
     --tx-3: hsl(var(--tx-h) var(--tx-s) calc(var(--tx-l) - 52%));
 
     /* Accent, 4 steps. */
@@ -411,4 +411,19 @@ place-items: center;
 
 .dot-off {
     background: var(--tx-3);
+}
+/* -------------------------------- website controls using the classes where needed---------------------------------- */
+/*  if this doesn't work simply delete and rebuild  */
+main.app:has(section.grid-clips) {
+	gap: var(--sp-3);
+	height: 100dvh;
+	padding-top: max(var(--sp-3), env(safe-area-inset-top));
+	padding-bottom: max(var(--sp-3), env(safe-area-inset-bottom));
+	padding-left: max(var(--sp-3), env(safe-area-inset-left));
+	padding-right: max(var(--sp-3), env(safe-area-inset-right));
+	grid-template-rows: auto minmax(10rem, auto);
+	display: grid;
+}
+.grid-clips {
+	align-content: end;
 }
