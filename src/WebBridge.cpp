@@ -182,8 +182,15 @@ static std::string GetRecentClipsJson(int limit)
     {
         db.open(CGetSetOptions::GetDBPath());
 
+        // hasImage and hasText tell the client what tapping a row should actually do. Without
+        // them an image clip renders as the literal string "CF_DIB" and looks like a broken row.
+        // The subqueries only touch lParentID and strClipBoardFormat, so SQLite never loads the
+        // blob overflow pages.
         CppSQLite3Query q = db.execQueryEx(
-            _T("SELECT lID, lDate, mText FROM Main WHERE bIsGroup = 0 ORDER BY clipOrder DESC LIMIT %d"),
+            _T("SELECT m.lID, m.lDate, m.mText, ")
+            _T("EXISTS(SELECT 1 FROM Data d WHERE d.lParentID = m.lID AND d.strClipBoardFormat = 'PNG') AS hasImage, ")
+            _T("EXISTS(SELECT 1 FROM Data d WHERE d.lParentID = m.lID AND d.strClipBoardFormat IN ('CF_UNICODETEXT','CF_TEXT')) AS hasText ")
+            _T("FROM Main m WHERE m.bIsGroup = 0 ORDER BY m.clipOrder DESC LIMIT %d"),
             limit);
 
         while (q.eof() == false)
@@ -191,9 +198,17 @@ static std::string GetRecentClipsJson(int limit)
             const int id = q.getIntField(_T("lID"));
             const int date = q.getIntField(_T("lDate"));
             const CString text = q.getStringField(_T("mText"));
+            const bool hasImage = q.getIntField(_T("hasImage")) != 0;
+            const bool hasText = q.getIntField(_T("hasText")) != 0;
 
-            char head[64];
-            sprintf_s(head, sizeof(head), "%s{\"id\":%d,\"date\":%d,\"text\":\"", first ? "" : ",", id, date);
+            char head[160];
+            sprintf_s(head, sizeof(head),
+                "%s{\"id\":%d,\"date\":%d,\"hasImage\":%s,\"hasText\":%s,\"text\":\"",
+                first ? "" : ",",
+                id,
+                date,
+                hasImage ? "true" : "false",
+                hasText ? "true" : "false");
 
             json += head;
             json += JsonEscape(text);
@@ -292,6 +307,47 @@ static bool GetClipText(int id, CString &out)
     return false;
 }
 
+// Reads the PNG for a clip.
+//
+// Every image clip Ditto stores carries a PNG alongside the CF_DIB, and the PNG is dramatically
+// smaller, commonly by two orders of magnitude, so there is no reason to touch the DIB or do any
+// pixel format conversion. PNG is also the only image type Safari accepts in a ClipboardItem.
+static bool GetClipImage(int id, std::string &out)
+{
+    CppSQLite3DB db;
+
+    try
+    {
+        db.open(CGetSetOptions::GetDBPath());
+
+        CppSQLite3Query q = db.execQueryEx(
+            _T("SELECT ooData FROM Data WHERE lParentID = %d AND strClipBoardFormat = 'PNG' LIMIT 1"),
+            id);
+
+        if (q.eof() == false)
+        {
+            int byteLen = 0;
+            const unsigned char *pData = q.getBlobField(_T("ooData"), byteLen);
+
+            if (pData != NULL && byteLen > 0)
+            {
+                out.assign((const char *)pData, (size_t)byteLen);
+                db.close();
+                return true;
+            }
+        }
+
+        db.close();
+    }
+    catch (CppSQLite3Exception &e)
+    {
+        Log(StrF(_T("WebBridge: clip image query failed for id %d: %s"), id, (LPCTSTR)e.errorMessage()));
+        return false;
+    }
+
+    return false;
+}
+
 UINT WebBridgeThread(LPVOID pParam)
 {
     const long port = CWebBridge::GetPort();
@@ -315,6 +371,23 @@ UINT WebBridgeThread(LPVOID pParam)
         }
 
         res.set_content(GetRecentClipsJson(limit), "application/json");
+    });
+
+    // Registered before the text route for readability. httplib matches the whole path, so the
+    // text pattern would not swallow this one regardless.
+    server.Get("/api/clips/([0-9]+)/image", [](const httplib::Request &req, httplib::Response &res)
+    {
+        const int id = atoi(req.matches[1].str().c_str());
+
+        std::string png;
+        if (GetClipImage(id, png) == false)
+        {
+            res.status = 404;
+            res.set_content("{\"ok\":false,\"error\":\"no image for clip\"}", "application/json");
+            return;
+        }
+
+        res.set_content(png, "image/png");
     });
 
     // Full text of a single clip, which is what the phone actually needs to copy.
