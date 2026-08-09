@@ -25,16 +25,30 @@ const REFRESH_MS = 5000;
 
 const LINES_KEY = "ditto.maxLines";
 const CLOCK_KEY = "ditto.showClock";
+const COUNT_KEY = "ditto.clipCount";
 
 const LINES_MIN = 2;
 const LINES_MAX = 99;
 const LINES_DEFAULT = 6;
+
+// The bridge and the Ditto-side handler both cap the limit parameter at 500, so anything
+// larger would be silently cut back by the server end anyway.
+const COUNT_MIN = 1;
+const COUNT_MAX = 500;
+const COUNT_DEFAULT = 60;
 
 function clampLines(value: number): number {
     if (!Number.isFinite(value)) {
         return LINES_DEFAULT;
     }
     return Math.min(LINES_MAX, Math.max(LINES_MIN, Math.trunc(value)));
+}
+
+function clampCount(value: number): number {
+    if (!Number.isFinite(value)) {
+        return COUNT_DEFAULT;
+    }
+    return Math.min(COUNT_MAX, Math.max(COUNT_MIN, Math.trunc(value)));
 }
 
 function formatTime(unixSeconds: number): string {
@@ -63,11 +77,13 @@ export default function Page() {
     // agree, then localStorage is applied once mounted.
     const [maxLines, setMaxLines] = useState(LINES_DEFAULT);
     const [showClock, setShowClock] = useState(false);
+    const [clipCount, setClipCount] = useState(COUNT_DEFAULT);
 
     // Settings panel, with its own draft values so Cancel genuinely discards.
     const [settingsOpen, setSettingsOpen] = useState(false);
     const [draftLines, setDraftLines] = useState(String(LINES_DEFAULT));
     const [draftClock, setDraftClock] = useState(false);
+    const [draftCount, setDraftCount] = useState(String(COUNT_DEFAULT));
 
     // navigator.clipboard is undefined outside a secure context, which is the case when the dev
     // server is opened over plain HTTP. Reported plainly rather than failing silently on tap.
@@ -101,6 +117,10 @@ export default function Page() {
             if (storedLines !== null) {
                 setMaxLines(clampLines(Number(storedLines)));
             }
+            const storedCount = localStorage.getItem(COUNT_KEY);
+            if (storedCount !== null) {
+                setClipCount(clampCount(Number(storedCount)));
+            }
             setShowClock(localStorage.getItem(CLOCK_KEY) === "true");
         } catch {
             // Private mode or blocked storage. Defaults are fine.
@@ -124,7 +144,7 @@ export default function Page() {
 
     const refresh = useCallback(async () => {
         try {
-            const [nextClips, nextHealth] = await Promise.all([listClips(60), getHealth()]);
+            const [nextClips, nextHealth] = await Promise.all([listClips(clipCount), getHealth()]);
             setClips(nextClips);
             setHealth(nextHealth);
             setNotice("");
@@ -134,7 +154,7 @@ export default function Page() {
         } finally {
             setLoaded(true);
         }
-    }, []);
+    }, [clipCount]);
 
     useEffect(() => {
         refresh();
@@ -289,6 +309,7 @@ export default function Page() {
     function openSettings() {
         setDraftLines(String(maxLines));
         setDraftClock(showClock);
+        setDraftCount(String(clipCount));
         setSettingsOpen(true);
     }
 
@@ -298,12 +319,15 @@ export default function Page() {
 
     function commitSettings() {
         const lines = clampLines(Number(draftLines));
+        const count = clampCount(Number(draftCount));
         setMaxLines(lines);
+        setClipCount(count);
         setShowClock(draftClock);
         setSettingsOpen(false);
 
         try {
             localStorage.setItem(LINES_KEY, String(lines));
+            localStorage.setItem(COUNT_KEY, String(count));
             localStorage.setItem(CLOCK_KEY, String(draftClock));
         } catch {
             // Storage unavailable. The setting still applies for this session.
@@ -373,6 +397,19 @@ export default function Page() {
                                     aria-label="Lines shown per clip"
                                 />
                            <span className="t-body">Lines shown per clip</span>
+                            </div>
+                            <div className="setting-row">
+                                <input
+                                    className="field field-num"
+                                    type="number"
+                                    inputMode="numeric"
+                                    min={COUNT_MIN}
+                                    max={COUNT_MAX}
+                                    value={draftCount}
+                                    onChange={(e) => setDraftCount(e.target.value)}
+                                    aria-label="Clips fetched from Ditto"
+                                />
+                                <span className="t-body">Clips fetched from Ditto</span>
                             </div>
                             <div className="setting-row">
                                 <input
