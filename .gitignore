@@ -1,0 +1,7 @@
+/*
+!/.gitignore
+!/Client/
+!/Client/*
+!/Ditto-webapp/
+Client/Desktop.ini
+Client/bridge/bridge.log
