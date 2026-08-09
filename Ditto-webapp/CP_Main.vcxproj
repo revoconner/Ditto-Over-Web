@@ -1,0 +1,1272 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|ARM64">
+      <Configuration>Debug</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|ARM64">
+      <Configuration>Release</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <RootNamespace>CP_Main</RootNamespace>
+    <Keyword>MFCProj</Keyword>
+    <ProjectGuid>{8ECC3EF2-AF07-27B6-A773-779874943C0D}</ProjectGuid>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseOfMfc>Dynamic</UseOfMfc>
+    <CharacterSet>Unicode</CharacterSet>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseOfMfc>Dynamic</UseOfMfc>
+    <CharacterSet>Unicode</CharacterSet>
+    <PlatformToolset>v145</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseOfMfc>Dynamic</UseOfMfc>
+    <CharacterSet>Unicode</CharacterSet>
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseOfMfc>Dynamic</UseOfMfc>
+    <CharacterSet>Unicode</CharacterSet>
+    <PlatformToolset>v145</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseOfMfc>Dynamic</UseOfMfc>
+    <CharacterSet>Unicode</CharacterSet>
+    <PlatformToolset>v145</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseOfMfc>Dynamic</UseOfMfc>
+    <CharacterSet>Unicode</CharacterSet>
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>10.0.21006.1</_ProjectFileVersion>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">.\Release\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">.\Release\</IntDir>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</LinkIncremental>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">false</LinkIncremental>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">.\Debug\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">.\Debug\</IntDir>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</LinkIncremental>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">true</LinkIncremental>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(SolutionDir)$(Configuration)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(SolutionDir)$(Configuration)64\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(Platform)\$(Configuration)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(Platform)\$(Configuration)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">$(Platform)\$(Configuration)\Tmp\</IntDir>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</LinkIncremental>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</LinkIncremental>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">false</LinkIncremental>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(SolutionDir)$(Configuration)\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(SolutionDir)$(Configuration)64\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(Platform)\$(Configuration)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(Platform)\$(Configuration)\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">$(Platform)\$(Configuration)\Tmp\</IntDir>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</LinkIncremental>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</LinkIncremental>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">true</LinkIncremental>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'" />
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Release|x64'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Release|x64'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Release|x64'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'" />
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Template|x64'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Template|ARM64'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Template|x64'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Template|ARM64'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Template|x64'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Template|ARM64'" />
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'" />
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Release|x64'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Release|x64'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Release|x64'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'" />
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Ditto</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">Ditto</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Ditto</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">Ditto</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Ditto</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Ditto</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">Ditto</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Ditto</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Ditto</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">Ditto</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <IncludePath>$(IncludePath)</IncludePath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">
+    <IncludePath>$(IncludePath)</IncludePath>
+    <OutDir>$(SolutionDir)$(Platform)\$(Configuration)\</OutDir>
+  </PropertyGroup>
+  <PropertyGroup Label="Vcpkg">
+    <VcpkgEnableManifest>false</VcpkgEnableManifest>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_MBCS;AFTER_98;UNICODE;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>.\Release\CP_Main.pch</PrecompiledHeaderOutputFile>
+      <AssemblerOutput>AssemblyAndSourceCode</AssemblerOutput>
+      <AssemblerListingLocation>.\Release\</AssemblerListingLocation>
+      <ObjectFileName>.\Release\</ObjectFileName>
+      <ProgramDataBaseFileName>.\Release\</ProgramDataBaseFileName>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <CompileAs>Default</CompileAs>
+      <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>ws2_32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;Winmm.lib;Version.lib;Shlwapi.lib;$(Configuration)\EncryptDecrypt.lib;crypt32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>release\Ditto.exe</OutputFile>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ProgramDatabaseFile>.\Release\Ditto.pdb</ProgramDatabaseFile>
+      <GenerateMapFile>true</GenerateMapFile>
+      <MapFileName>.\Release\Ditto.map</MapFileName>
+      <SubSystem>Windows</SubSystem>
+      <EntryPointSymbol>wWinMainCRTStartup</EntryPointSymbol>
+      <TargetMachine>MachineX86</TargetMachine>
+      <MapExports>true</MapExports>
+      <RegisterOutput>false</RegisterOutput>
+    </Link>
+    <Midl>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <TargetEnvironment>Win32</TargetEnvironment>
+      <TypeLibraryName>.\CP_Main___Win32_Unicode_Release/CP_Main.tlb</TypeLibraryName>
+      <HeaderFileName>
+      </HeaderFileName>
+    </Midl>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0409</Culture>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <PostBuildEvent>
+      <Command>
+      </Command>
+    </PostBuildEvent>
+    <Manifest>
+      <AdditionalManifestFiles>DeclareDPIAware.manifest</AdditionalManifestFiles>
+      <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN64;NDEBUG;_WINDOWS;_MBCS;AFTER_98;UNICODE;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>.\Release64\CP_Main.pch</PrecompiledHeaderOutputFile>
+      <AssemblerOutput>AssemblyAndSourceCode</AssemblerOutput>
+      <AssemblerListingLocation>.\Release64\</AssemblerListingLocation>
+      <ObjectFileName>.\Release64\</ObjectFileName>
+      <ProgramDataBaseFileName>.\Release64\</ProgramDataBaseFileName>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <CompileAs>Default</CompileAs>
+      <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>ws2_32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;Winmm.lib;Version.lib;$(Configuration)64\EncryptDecrypt.lib;Shlwapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>release64\Ditto.exe</OutputFile>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ProgramDatabaseFile>.\Release64\Ditto.pdb</ProgramDatabaseFile>
+      <GenerateMapFile>true</GenerateMapFile>
+      <MapFileName>.\Release64\Ditto.map</MapFileName>
+      <SubSystem>Windows</SubSystem>
+      <EntryPointSymbol>wWinMainCRTStartup</EntryPointSymbol>
+      <MapExports>true</MapExports>
+      <RegisterOutput>false</RegisterOutput>
+    </Link>
+    <Midl>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <TypeLibraryName>.\CP_Main___Win32_Unicode_Release/CP_Main.tlb</TypeLibraryName>
+      <HeaderFileName>
+      </HeaderFileName>
+    </Midl>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0409</Culture>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <PostBuildEvent>
+      <Command>
+      </Command>
+    </PostBuildEvent>
+    <Manifest>
+      <AdditionalManifestFiles>DeclareDPIAware.manifest</AdditionalManifestFiles>
+      <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN64;NDEBUG;_WINDOWS;_MBCS;AFTER_98;UNICODE;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <StringPooling>true</StringPooling>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>.\$(Platform)\$(Configuration)\CP_Main.pch</PrecompiledHeaderOutputFile>
+      <AssemblerOutput>AssemblyAndSourceCode</AssemblerOutput>
+      <AssemblerListingLocation>.\$(Platform)\$(Configuration)\</AssemblerListingLocation>
+      <ObjectFileName>.\$(Platform)\$(Configuration)\</ObjectFileName>
+      <ProgramDataBaseFileName>.\$(Platform)\$(Configuration)\</ProgramDataBaseFileName>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <CompileAs>Default</CompileAs>
+      <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>ws2_32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;Winmm.lib;Version.lib;$(Platform)\$(Configuration)\EncryptDecrypt.lib;Shlwapi.lib;zlib\zlibstat.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>$(Platform)\$(Configuration)\Ditto.exe</OutputFile>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ProgramDatabaseFile>.\$(Platform)\$(Configuration)\Ditto.pdb</ProgramDatabaseFile>
+      <GenerateMapFile>true</GenerateMapFile>
+      <MapFileName>.\$(Platform)\$(Configuration)\Ditto.map</MapFileName>
+      <SubSystem>Windows</SubSystem>
+      <EntryPointSymbol>wWinMainCRTStartup</EntryPointSymbol>
+      <MapExports>true</MapExports>
+      <RegisterOutput>false</RegisterOutput>
+    </Link>
+    <Midl>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <TypeLibraryName>.\CP_Main___Win32_Unicode_Release/CP_Main.tlb</TypeLibraryName>
+      <HeaderFileName>
+      </HeaderFileName>
+    </Midl>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0409</Culture>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <PostBuildEvent>
+      <Command>
+      </Command>
+    </PostBuildEvent>
+    <Manifest>
+      <AdditionalManifestFiles>DeclareDPIAware.manifest</AdditionalManifestFiles>
+      <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_MBCS;AFTER_98;UNICODE;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>.\Debug/CP_Main.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\Debug/</AssemblerListingLocation>
+      <ObjectFileName>.\Debug/</ObjectFileName>
+      <ProgramDataBaseFileName>.\Debug/</ProgramDataBaseFileName>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <CompileAs>Default</CompileAs>
+      <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>ws2_32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;Winmm.lib;Pdh.lib;Version.lib;$(Configuration)\EncryptDecrypt.lib;Shlwapi.lib;crypt32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>debug\Ditto.exe</OutputFile>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ProgramDatabaseFile>.\Debug/Ditto.pdb</ProgramDatabaseFile>
+      <SubSystem>Windows</SubSystem>
+      <EntryPointSymbol>wWinMainCRTStartup</EntryPointSymbol>
+      <TargetMachine>MachineX86</TargetMachine>
+      <GenerateMapFile>true</GenerateMapFile>
+      <MapFileName>.\Debug/Ditto.map</MapFileName>
+      <MapExports>true</MapExports>
+      <RegisterOutput>false</RegisterOutput>
+      <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+    </Link>
+    <Midl>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <TargetEnvironment>Win32</TargetEnvironment>
+      <TypeLibraryName>.\CP_Main___Win32_Unicode_Debug/CP_Main.tlb</TypeLibraryName>
+      <HeaderFileName>
+      </HeaderFileName>
+    </Midl>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0409</Culture>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <PostBuildEvent>
+      <Command>
+      </Command>
+    </PostBuildEvent>
+    <Manifest>
+      <AdditionalManifestFiles>DeclareDPIAware.manifest</AdditionalManifestFiles>
+      <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;_MBCS;UNICODE;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>.\Debug64/CP_Main.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\Debug64/</AssemblerListingLocation>
+      <ObjectFileName>.\Debug64/</ObjectFileName>
+      <ProgramDataBaseFileName>.\Debug64/</ProgramDataBaseFileName>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <CompileAs>Default</CompileAs>
+      <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>ws2_32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;Winmm.lib;Pdh.lib;Version.lib;$(Configuration)64\\EncryptDecrypt.lib;Shlwapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>debug64\Ditto.exe</OutputFile>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ProgramDatabaseFile>.\Debug64/Ditto.pdb</ProgramDatabaseFile>
+      <SubSystem>Windows</SubSystem>
+      <EntryPointSymbol>
+      </EntryPointSymbol>
+      <GenerateMapFile>true</GenerateMapFile>
+      <MapFileName>.\Debug64/Ditto.map</MapFileName>
+      <MapExports>true</MapExports>
+      <TargetMachine>MachineX64</TargetMachine>
+      <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <RegisterOutput>false</RegisterOutput>
+    </Link>
+    <Midl>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <TypeLibraryName>.\CP_Main___Win32_Unicode_Debug/CP_Main.tlb</TypeLibraryName>
+      <HeaderFileName>
+      </HeaderFileName>
+    </Midl>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0409</Culture>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <PostBuildEvent>
+      <Command>
+      </Command>
+    </PostBuildEvent>
+    <Manifest>
+      <AdditionalManifestFiles>DeclareDPIAware.manifest</AdditionalManifestFiles>
+      <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;_MBCS;UNICODE;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>.\$(Platform)\$(Configuration)/CP_Main.pch</PrecompiledHeaderOutputFile>
+      <AssemblerListingLocation>.\$(Platform)\$(Configuration)/</AssemblerListingLocation>
+      <ObjectFileName>.\$(Platform)\$(Configuration)/</ObjectFileName>
+      <ProgramDataBaseFileName>.\$(Platform)\$(Configuration)/</ProgramDataBaseFileName>
+      <WarningLevel>Level3</WarningLevel>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <CompileAs>Default</CompileAs>
+      <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>ws2_32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;Winmm.lib;Pdh.lib;Version.lib;$(Platform)\$(Configuration)\EncryptDecrypt.lib;Shlwapi.lib;zlib\zlibstat.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>$(Platform)\$(Configuration)\Ditto.exe</OutputFile>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ProgramDatabaseFile>.\$(Configuration)/Ditto.pdb</ProgramDatabaseFile>
+      <SubSystem>Windows</SubSystem>
+      <EntryPointSymbol>
+      </EntryPointSymbol>
+      <GenerateMapFile>true</GenerateMapFile>
+      <MapFileName>.\$(Platform)\$(Configuration)/Ditto.map</MapFileName>
+      <MapExports>true</MapExports>
+      <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <RegisterOutput>false</RegisterOutput>
+    </Link>
+    <Midl>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MkTypLibCompatible>true</MkTypLibCompatible>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <TypeLibraryName>.\CP_Main___Win32_Unicode_Debug/CP_Main.tlb</TypeLibraryName>
+      <HeaderFileName>
+      </HeaderFileName>
+    </Midl>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Culture>0x0409</Culture>
+      <AdditionalIncludeDirectories>$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <PostBuildEvent>
+      <Command>
+      </Command>
+    </PostBuildEvent>
+    <Manifest>
+      <AdditionalManifestFiles>DeclareDPIAware.manifest</AdditionalManifestFiles>
+      <EnableDpiAwareness>PerMonitorHighDPIAware</EnableDpiAwareness>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="src\About.cpp" />
+    <ClCompile Include="src\Accels.cpp" />
+    <ClCompile Include="src\ActionEnums.cpp" />
+    <ClCompile Include="src\AddType.cpp" />
+    <ClCompile Include="src\AdvGeneral.cpp" />
+    <ClCompile Include="src\AlphaBlend.cpp" />
+    <ClCompile Include="src\AutoSendToClientThread.cpp" />
+    <ClCompile Include="src\BitmapHelper.cpp" />
+    <ClCompile Include="src\CF_HDropAggregator.cpp" />
+    <ClCompile Include="src\CF_TextAggregator.cpp" />
+    <ClCompile Include="src\CF_UnicodeTextAggregator.cpp" />
+    <ClCompile Include="src\ChaiScriptOnCopy.cpp" />
+    <ClCompile Include="src\ChaiScriptXml.cpp" />
+    <ClCompile Include="src\Client.cpp" />
+    <ClCompile Include="src\Clip.cpp" />
+    <ClCompile Include="src\ClipboardSaveRestore.cpp" />
+    <ClCompile Include="src\ClipboardViewer.cpp" />
+    <ClCompile Include="src\ClipCompare.cpp" />
+    <ClCompile Include="src\ClipEditThread.cpp" />
+    <ClCompile Include="src\ClipFormatQListCtrl.cpp" />
+    <ClCompile Include="src\ClipIds.cpp" />
+    <ClCompile Include="src\Clip_ImportExport.cpp" />
+    <ClCompile Include="src\ConvertRTFToText.cpp" />
+    <ClCompile Include="src\CopyProperties.cpp" />
+    <ClCompile Include="src\CopyThread.cpp" />
+    <ClCompile Include="src\CP_Main.cpp" />
+    <ClCompile Include="src\Crc32Dynamic.cpp" />
+    <ClCompile Include="src\CreateQRCodeImage.cpp" />
+    <ClCompile Include="src\CustomFriendsHelper.cpp" />
+    <ClCompile Include="src\DatabaseUtilities.cpp" />
+    <ClCompile Include="src\DeleteClipData.cpp" />
+    <ClCompile Include="src\DialogResizer.cpp" />
+    <ClCompile Include="src\DimWnd.cpp" />
+    <ClCompile Include="src\DittoAddin.cpp" />
+    <ClCompile Include="src\DittoAddins.cpp" />
+    <ClCompile Include="src\DittoChaiScript.cpp" />
+    <ClCompile Include="src\DittoCopyBuffer.cpp" />
+    <ClCompile Include="src\DittoDropTarget.cpp" />
+    <ClCompile Include="src\DittoPopupWindow.cpp" />
+    <ClCompile Include="src\DittoRulerRichEditCtrl.cpp" />
+    <ClCompile Include="src\DittoWindow.cpp" />
+    <ClCompile Include="src\DPI.cpp" />
+    <ClCompile Include="src\DrawHTML.C">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\EditFrameWnd.cpp" />
+    <ClCompile Include="src\EditWithButton.cpp" />
+    <ClCompile Include="src\EditWnd.cpp" />
+    <ClCompile Include="src\EventThread.cpp" />
+    <ClCompile Include="src\ExternalWindowTracker.cpp" />
+    <ClCompile Include="src\FileRecieve.cpp" />
+    <ClCompile Include="src\FileSend.cpp" />
+    <ClCompile Include="src\FileTransferProgressDlg.cpp" />
+    <ClCompile Include="src\FormatSQL.cpp" />
+    <ClCompile Include="src\FormattedTextDraw.cpp" />
+    <ClCompile Include="src\FriendDetails.cpp" />
+    <ClCompile Include="src\FriendPromptDlg.cpp" />
+    <ClCompile Include="src\GdiImageDrawer.cpp" />
+    <ClCompile Include="src\GdipButton.cpp" />
+    <ClCompile Include="src\GlobalClips.cpp" />
+    <ClCompile Include="src\GroupCombo.cpp" />
+    <ClCompile Include="src\GroupName.cpp" />
+    <ClCompile Include="src\GroupStatic.cpp" />
+    <ClCompile Include="src\GroupTree.cpp" />
+    <ClCompile Include="src\HListBox.cpp" />
+    <ClCompile Include="src\HotKeys.cpp" />
+    <ClCompile Include="src\HTMLFormatAggregator.cpp" />
+    <ClCompile Include="src\HyperLink.cpp" />
+    <ClCompile Include="src\ICU_String.cpp" />
+    <ClCompile Include="src\ImageFormatAggregator.cpp" />
+    <ClCompile Include="src\ImageHelper.cpp" />
+    <ClCompile Include="src\ImageViewer.cpp" />
+    <ClCompile Include="src\MagneticWnd.cpp" />
+    <ClCompile Include="src\MainFrm.cpp" />
+    <ClCompile Include="src\MainFrmThread.cpp" />
+    <ClCompile Include="src\MainTableFunctions.cpp" />
+    <ClCompile Include="src\Md5.cpp" />
+    <ClCompile Include="src\MessagePumpThread.cpp" />
+    <ClCompile Include="src\Misc.cpp" />
+    <ClCompile Include="src\ModernScrollBar.cpp" />
+    <ClCompile Include="src\MoveToGroupDlg.cpp" />
+    <ClCompile Include="src\MultiLanguage.cpp" />
+    <ClCompile Include="src\MyDropTarget.cpp" />
+    <ClCompile Include="src\NoDbFrameWnd.cpp" />
+    <ClCompile Include="src\NTray.cpp" />
+    <ClCompile Include="src\NumberEdit.cpp" />
+    <ClCompile Include="src\OleClipSource.cpp" />
+    <ClCompile Include="src\OptionFriends.cpp" />
+    <ClCompile Include="src\Options.cpp" />
+    <ClCompile Include="src\OptionsCopyBuffers.cpp" />
+    <ClCompile Include="src\OptionsGeneral.cpp" />
+    <ClCompile Include="src\OptionsKeyBoard.cpp" />
+    <ClCompile Include="src\OptionsQuickPaste.cpp" />
+    <ClCompile Include="src\OptionsSheet.cpp" />
+    <ClCompile Include="src\OptionsStats.cpp" />
+    <ClCompile Include="src\OptionsTypes.cpp" />
+    <ClCompile Include="src\OptionsUtilities.cpp" />
+    <ClCompile Include="src\Path.cpp" />
+    <ClCompile Include="src\PerfTimer.cpp" />
+    <ClCompile Include="src\Popup.cpp" />
+    <ClCompile Include="src\PowerManager.cpp" />
+    <ClCompile Include="src\ProcessPaste.cpp" />
+    <ClCompile Include="src\ProgressWnd.cpp" />
+    <ClCompile Include="src\QListCtrl.cpp" />
+    <ClCompile Include="src\QPasteWnd.cpp" />
+    <ClCompile Include="src\QPasteWndThread.cpp" />
+    <ClCompile Include="src\QRCodeViewer.cpp" />
+    <ClCompile Include="src\QRCode\bitstream.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\QRCode\mask.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\QRCode\mmask.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\QRCode\mqrspec.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\QRCode\qrenc.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\QRCode\qrencode.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\QRCode\QRGenerator.cpp" />
+    <ClCompile Include="src\QRCode\qrinput.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\QRCode\qrspec.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\QRCode\rscode.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\QRCode\rsecc.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\QRCode\split.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\QuickPaste.cpp" />
+    <ClCompile Include="src\QuickPasteKeyboard.cpp" />
+    <ClCompile Include="src\RecieveFile.cpp" />
+    <ClCompile Include="src\RecieveSocket.cpp" />
+    <ClCompile Include="src\RegExFilterHelper.cpp" />
+    <ClCompile Include="src\RichEditCtrlEx.cpp" />
+    <ClCompile Include="src\RichTextAggregator.cpp" />
+    <ClCompile Include="src\RulerRichEditCtrl\External\ColourPicker.cpp" />
+    <ClCompile Include="src\RulerRichEditCtrl\External\ColourPopup.cpp" />
+    <ClCompile Include="src\RulerRichEditCtrl\External\StdioFileEx.cpp" />
+    <ClCompile Include="src\RulerRichEditCtrl\FontComboBox.cpp" />
+    <ClCompile Include="src\RulerRichEditCtrl\RRECToolbar.cpp" />
+    <ClCompile Include="src\RulerRichEditCtrl\RulerRichEdit.cpp" />
+    <ClCompile Include="src\RulerRichEditCtrl\RulerRichEditCtrl.cpp" />
+    <ClCompile Include="src\RulerRichEditCtrl\SizeComboBox.cpp" />
+    <ClCompile Include="src\RulerRichEditCtrl\StdGrfx.cpp" />
+    <ClCompile Include="src\RulerRichEditCtrl\TextFile\TextFile.cpp" />
+    <ClCompile Include="src\SaveAnimation.cpp" />
+    <ClCompile Include="src\ScriptEditor.cpp" />
+    <ClCompile Include="src\ScrollHelper.cpp" />
+    <ClCompile Include="src\SearchEditBox.cpp" />
+    <ClCompile Include="src\SelectDB.cpp" />
+    <ClCompile Include="src\SendKeys.cpp" />
+    <ClCompile Include="src\SendMail.cpp" />
+    <ClCompile Include="src\SendSocket.cpp" />
+    <ClCompile Include="src\Server.cpp" />
+    <ClCompile Include="src\ShowTaskBarIcon.cpp" />
+    <ClCompile Include="src\SimpleBrowser.cpp" />
+    <ClCompile Include="src\SnapWindow.cpp" />
+    <ClCompile Include="src\SpecialPasteOptions.cpp" />
+    <ClCompile Include="src\sqlite\CppSQLite3.cpp" />
+    <ClCompile Include="src\sqlite\sqlite3mc_amalgamation.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\StdAfx.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\SymbolEdit.cpp" />
+    <ClCompile Include="src\SystemTray.cpp" />
+    <ClCompile Include="src\TabCtrl.cpp" />
+    <ClCompile Include="src\Theme.cpp" />
+    <ClCompile Include="src\TinyXml\tinystr.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\TinyXml\tinyxml.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\TinyXml\tinyxmlerror.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\TinyXml\tinyxmlparser.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="src\ToolTipEx.cpp" />
+    <ClCompile Include="src\TrayWnd.cpp" />
+    <ClCompile Include="src\UAC_Helper.cpp" />
+    <ClCompile Include="src\UAC_Thread.cpp" />
+    <ClCompile Include="src\WebBridge.cpp" />
+    <ClCompile Include="src\WildCardMatch.cpp" />
+    <ClCompile Include="src\WndEx.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="CP_Main.rc">
+      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">_DEBUG;_AFXDLL</PreprocessorDefinitions>
+      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">_DEBUG;_AFXDLL</PreprocessorDefinitions>
+      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">_DEBUG;_AFXDLL</PreprocessorDefinitions>
+      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NDEBUG;_AFXDLL</PreprocessorDefinitions>
+      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NDEBUG;_AFXDLL</PreprocessorDefinitions>
+      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">NDEBUG;_AFXDLL</PreprocessorDefinitions>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="src\About.h" />
+    <ClInclude Include="src\Accels.h" />
+    <ClInclude Include="src\ActionEnums.h" />
+    <ClInclude Include="src\AddType.h" />
+    <ClInclude Include="src\AdvGeneral.h" />
+    <ClInclude Include="src\AlphaBlend.h" />
+    <ClInclude Include="src\AutoSendToClientThread.h" />
+    <ClInclude Include="src\BitmapHelper.h" />
+    <ClInclude Include="src\CF_HDropAggregator.h" />
+    <ClInclude Include="src\CF_TextAggregator.h" />
+    <ClInclude Include="src\CF_UnicodeTextAggregator.h" />
+    <ClInclude Include="src\CGdiPlusBitmap.h" />
+    <ClInclude Include="src\ChaiScriptOnCopy.h" />
+    <ClInclude Include="src\ChaiScriptXml.h" />
+    <ClInclude Include="src\Client.h" />
+    <ClInclude Include="src\Clip.h" />
+    <ClInclude Include="src\ClipboardSaveRestore.h" />
+    <ClInclude Include="src\ClipboardViewer.h" />
+    <ClInclude Include="src\ClipCompare.h" />
+    <ClInclude Include="src\ClipEditThread.h" />
+    <ClInclude Include="src\ClipFormatQListCtrl.h" />
+    <ClInclude Include="src\ClipIds.h" />
+    <ClInclude Include="src\Clip_ImportExport.h" />
+    <ClInclude Include="src\ConvertRTFToText.h" />
+    <ClInclude Include="src\CopyProperties.h" />
+    <ClInclude Include="src\CopyThread.h" />
+    <ClInclude Include="src\CP_Main.h" />
+    <ClInclude Include="src\CP_Main_i.h" />
+    <ClInclude Include="src\Crc32Dynamic.h" />
+    <ClInclude Include="src\CreateQRCodeImage.h" />
+    <ClInclude Include="src\CustomFriendsHelper.h" />
+    <ClInclude Include="src\DatabaseUtilities.h" />
+    <ClInclude Include="src\DeleteClipData.h" />
+    <ClInclude Include="src\DialogResizer.h" />
+    <ClInclude Include="src\DIBAPI.H" />
+    <ClInclude Include="src\DimWnd.h" />
+    <ClInclude Include="src\DittoAddin.h" />
+    <ClInclude Include="src\DittoAddins.h" />
+    <ClInclude Include="src\DittoChaiScript.h" />
+    <ClInclude Include="src\DittoCopyBuffer.h" />
+    <ClInclude Include="src\DittoDropTarget.h" />
+    <ClInclude Include="src\DittoPopupWindow.h" />
+    <ClInclude Include="src\DittoRulerRichEditCtrl.h" />
+    <ClInclude Include="src\DittoWindow.h" />
+    <ClInclude Include="src\DPI.h" />
+    <ClInclude Include="src\DrawHTML.h" />
+    <ClInclude Include="src\EditFrameWnd.h" />
+    <ClInclude Include="src\EditWithButton.h" />
+    <ClInclude Include="src\EditWnd.h" />
+    <ClInclude Include="src\EventThread.h" />
+    <ClInclude Include="src\ExternalWindowTracker.h" />
+    <ClInclude Include="src\FileRecieve.h" />
+    <ClInclude Include="src\FileSend.h" />
+    <ClInclude Include="src\FileTransferProgressDlg.h" />
+    <ClInclude Include="src\FormatSQL.h" />
+    <ClInclude Include="src\FormattedTextDraw.h" />
+    <ClInclude Include="src\FriendDetails.h" />
+    <ClInclude Include="src\FriendPromptDlg.h" />
+    <ClInclude Include="src\GdiImageDrawer.h" />
+    <ClInclude Include="src\GdipButton.h" />
+    <ClInclude Include="src\GlobalClips.h" />
+    <ClInclude Include="src\GroupCombo.h" />
+    <ClInclude Include="src\GroupName.h" />
+    <ClInclude Include="src\GroupStatic.h" />
+    <ClInclude Include="src\GroupTree.h" />
+    <ClInclude Include="src\HListBox.h" />
+    <ClInclude Include="src\HotKeys.h" />
+    <ClInclude Include="src\HTMLFormatAggregator.h" />
+    <ClInclude Include="src\httplib.h" />
+    <ClInclude Include="src\HyperLink.h" />
+    <ClInclude Include="src\IClipAggregator.h" />
+    <ClInclude Include="src\ICU_String.h" />
+    <ClInclude Include="src\ImageFormatAggregator.h" />
+    <ClInclude Include="src\ImageHelper.h" />
+    <ClInclude Include="src\ImageViewer.h" />
+    <ClInclude Include="src\MagneticWnd.h" />
+    <ClInclude Include="src\MainFrm.h" />
+    <ClInclude Include="src\MainFrmThread.h" />
+    <ClInclude Include="src\MainTableFunctions.h" />
+    <ClInclude Include="src\Md5.h" />
+    <ClInclude Include="src\memdc.h" />
+    <ClInclude Include="src\MessagePumpThread.h" />
+    <ClInclude Include="src\Misc.h" />
+    <ClInclude Include="src\ModernScrollBar.h" />
+    <ClInclude Include="src\MoveToGroupDlg.h" />
+    <ClInclude Include="src\MultiLanguage.h" />
+    <ClInclude Include="src\MyDropTarget.h" />
+    <ClInclude Include="src\NoDbFrameWnd.h" />
+    <ClInclude Include="src\NTray.h" />
+    <ClInclude Include="src\NumberEdit.h" />
+    <ClInclude Include="src\OleClipSource.h" />
+    <ClInclude Include="src\OptionFriends.h" />
+    <ClInclude Include="src\Options.h" />
+    <ClInclude Include="src\OptionsCopyBuffers.h" />
+    <ClInclude Include="src\OptionsGeneral.h" />
+    <ClInclude Include="src\OptionsKeyBoard.h" />
+    <ClInclude Include="src\OptionsQuickPaste.h" />
+    <ClInclude Include="src\OptionsSheet.h" />
+    <ClInclude Include="src\OptionsStats.h" />
+    <ClInclude Include="src\OptionsTypes.h" />
+    <ClInclude Include="src\OptionsUtilities.h" />
+    <ClInclude Include="src\Path.h" />
+    <ClInclude Include="src\PerfTimer.h" />
+    <ClInclude Include="src\Popup.h" />
+    <ClInclude Include="src\PowerManager.h" />
+    <ClInclude Include="src\ProcessPaste.h" />
+    <ClInclude Include="src\ProgressWnd.h" />
+    <ClInclude Include="src\QListCtrl.h" />
+    <ClInclude Include="src\QPasteWnd.h" />
+    <ClInclude Include="src\QPasteWndThread.h" />
+    <ClInclude Include="src\QRCodeViewer.h" />
+    <ClInclude Include="src\QRCode\bitstream.h" />
+    <ClInclude Include="src\QRCode\config.h" />
+    <ClInclude Include="src\QRCode\mask.h" />
+    <ClInclude Include="src\QRCode\mmask.h" />
+    <ClInclude Include="src\QRCode\mqrspec.h" />
+    <ClInclude Include="src\QRCode\qrencode.h" />
+    <ClInclude Include="src\QRCode\qrencode_inner.h" />
+    <ClInclude Include="src\QRCode\qrinput.h" />
+    <ClInclude Include="src\QRCode\qrspec.h" />
+    <ClInclude Include="src\QRCode\rscode.h" />
+    <ClInclude Include="src\QRCode\rsecc.h" />
+    <ClInclude Include="src\QRCode\split.h" />
+    <ClInclude Include="src\QuickPaste.h" />
+    <ClInclude Include="src\QuickPasteKeyboard.h" />
+    <ClInclude Include="src\RecieveFile.h" />
+    <ClInclude Include="src\RecieveSocket.h" />
+    <ClInclude Include="src\RegExFilterHelper.h" />
+    <ClInclude Include="src\RichEditCtrlEx.h" />
+    <ClInclude Include="src\RichTextAggregator.h" />
+    <ClInclude Include="src\RulerRichEditCtrl\External\ColourPicker.h" />
+    <ClInclude Include="src\RulerRichEditCtrl\External\ColourPopup.h" />
+    <ClInclude Include="src\RulerRichEditCtrl\External\StdioFileEx.h" />
+    <ClInclude Include="src\RulerRichEditCtrl\FontComboBox.h" />
+    <ClInclude Include="src\RulerRichEditCtrl\resource.h" />
+    <ClInclude Include="src\RulerRichEditCtrl\RRECToolbar.h" />
+    <ClInclude Include="src\RulerRichEditCtrl\RulerRichEdit.h" />
+    <ClInclude Include="src\RulerRichEditCtrl\RulerRichEditCtrl.h" />
+    <ClInclude Include="src\RulerRichEditCtrl\SizeComboBox.h" />
+    <ClInclude Include="src\RulerRichEditCtrl\StdGrfx.h" />
+    <ClInclude Include="src\RulerRichEditCtrl\TextFile\TextFile.h" />
+    <ClInclude Include="src\SaveAnimation.h" />
+    <ClInclude Include="src\ScriptEditor.h" />
+    <ClInclude Include="src\ScrollHelper.h" />
+    <ClInclude Include="src\SearchEditBox.h" />
+    <ClInclude Include="src\SelectDB.h" />
+    <ClInclude Include="src\SendKeys.h" />
+    <ClInclude Include="src\SendMail.h" />
+    <ClInclude Include="src\SendSocket.h" />
+    <ClInclude Include="src\Server.h" />
+    <ClInclude Include="src\ServerDefines.h" />
+    <ClInclude Include="src\ShowTaskBarIcon.h" />
+    <ClInclude Include="src\SimpleBrowser.h" />
+    <ClInclude Include="src\Slugify.h" />
+    <ClInclude Include="src\SnapWindow.h" />
+    <ClInclude Include="src\SpecialPasteOptions.h" />
+    <ClInclude Include="src\sqlite\CppSQLite3.h" />
+    <ClInclude Include="src\sqlite\sqlite3mc_amalgamation.h" />
+    <ClInclude Include="src\StdAfx.h" />
+    <ClInclude Include="src\SymbolEdit.h" />
+    <ClInclude Include="src\SystemTray.h" />
+    <ClInclude Include="src\TabCtrl.h" />
+    <ClInclude Include="src\Theme.h" />
+    <ClInclude Include="src\TinyXml\tinystr.h" />
+    <ClInclude Include="src\TinyXml\tinyxml.h" />
+    <ClInclude Include="src\ToolTipEx.h" />
+    <ClInclude Include="src\TrayWnd.h" />
+    <ClInclude Include="src\UAC_Helper.h" />
+    <ClInclude Include="src\UAC_Thread.h" />
+    <ClInclude Include="src\UnicodeMacros.h" />
+    <ClInclude Include="src\WebBridge.h" />
+    <ClInclude Include="src\WildCardMatch.h" />
+    <ClInclude Include="src\WndEx.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="CP_Main.rgs" />
+    <None Include="packages.config" />
+    <None Include="res\back.bmp" />
+    <None Include="res\back1.bmp" />
+    <None Include="res\back2.bmp" />
+    <None Include="res\bitmap1.bmp" />
+    <None Include="res\bmp00001.bmp" />
+    <None Include="res\bmp00002.bmp" />
+    <None Include="res\bmp00003.bmp" />
+    <None Include="res\ChevronLeft_Black_16_16.png" />
+    <None Include="res\ChevronLeft_Black_20_20.png" />
+    <None Include="res\ChevronLeft_Black_24_24.png" />
+    <None Include="res\ChevronLeft_Black_28.png" />
+    <None Include="res\ChevronLeft_Black_32_32.png" />
+    <None Include="res\ChevronRight_Black_16_16.png" />
+    <None Include="res\ChevronRight_Black_20_20.png" />
+    <None Include="res\ChevronRight_Black_24_24.png" />
+    <None Include="res\ChevronRight_Black_28.png" />
+    <None Include="res\ChevronRight_Black_32_32.png" />
+    <None Include="res\chevron_right_16_16.png" />
+    <None Include="res\chevron_right_10_10.png" />
+    <None Include="res\chevron_right_12_12.png" />
+    <None Include="res\chevron_right_8_8.png" />
+    <None Include="res\chevron_left_16_16.png" />
+    <None Include="res\chevron_left_10_10.png" />
+    <None Include="res\chevron_left_12_12.png" />
+    <None Include="res\chevron_left_8_8.png" />
+    <None Include="res\chevron_top_16_16.png" />
+    <None Include="res\chevron_top_10_10.png" />
+    <None Include="res\chevron_top_12_12.png" />
+    <None Include="res\chevron_top_8_8.png" />
+    <None Include="res\chevron_bottom_16_16.png" />
+    <None Include="res\chevron_bottom_10_10.png" />
+    <None Include="res\chevron_bottom_12_12.png" />
+    <None Include="res\chevron_bottom_8_8.png" />
+    <None Include="res\closed_f.bmp" />
+    <None Include="res\close_10_10.png" />
+    <None Include="res\close_12_12.png" />
+    <None Include="res\close_16_16.png" />
+    <None Include="res\close_8_8.png" />
+    <None Include="res\Close_Black_16_16.png" />
+    <None Include="res\Close_Black_20_20.png" />
+    <None Include="res\Close_Black_24_24.png" />
+    <None Include="res\Close_Black_28.png" />
+    <None Include="res\Close_Black_32_32.png" />
+    <None Include="res\cog_16_16.png" />
+    <None Include="res\cog_20_20.png" />
+    <None Include="res\cog_22_22.png" />
+    <None Include="res\cog_24_24.png" />
+    <None Include="res\cog_28.png" />
+    <None Include="res\cog_32_32.png" />
+    <None Include="res\CP_Main.ico" />
+    <None Include="res\CP_Main.rc2" />
+    <None Include="res\CP_MainDoc.ico" />
+    <None Include="res\cursor1.cur" />
+    <None Include="res\cursor2.cur" />
+    <None Include="res\cursor_zoom_in.cur" />
+    <None Include="res\Ditto.ico" />
+    <None Include="res\Ditto2_NoCopyCb.ico" />
+    <None Include="res\DittoNew.ico" />
+    <None Include="res\Ditto_NoCopyCb.ico" />
+    <None Include="res\folder_open.png" />
+    <None Include="res\Hamburger_16_16.png" />
+    <None Include="res\Hamburger_20_20.png" />
+    <None Include="res\Hamburger_24_24.png" />
+    <None Include="res\Hamburger_32_32.png" />
+    <None Include="res\in_folder_16_16.png" />
+    <None Include="res\in_folder_20_20.png" />
+    <None Include="res\in_folder_24_24.png" />
+    <None Include="res\in_folder_32_32.png" />
+    <None Include="res\key_stroke_16_16.png" />
+    <None Include="res\key_stroke_20_20.png" />
+    <None Include="res\key_stroke_24_24.png" />
+    <None Include="res\key_stroke_32_32.png" />
+    <None Include="res\left-blue.png" />
+    <None Include="res\left_arrow_16_16.png" />
+    <None Include="res\left_arrow_20_20.png" />
+    <None Include="res\left_arrow_24_24.png" />
+    <None Include="res\left_arrow_32_32.png" />
+    <None Include="res\mainfram.bmp" />
+    <None Include="res\maximize_10_10.png" />
+    <None Include="res\maximize_12_12.png" />
+    <None Include="res\maximize_16_16.png" />
+    <None Include="res\maximize_20.png" />
+    <None Include="res\maximize_24.png" />
+    <None Include="res\maximize_28.png" />
+    <None Include="res\maximize_32.png" />
+    <None Include="res\maximize_8_8.png" />
+    <None Include="res\minimize_16.png" />
+    <None Include="res\minimize_20.png" />
+    <None Include="res\minimize_24.png" />
+    <None Include="res\minimize_28.png" />
+    <None Include="res\minimize_32.png" />
+    <None Include="res\NewWindowIcon_24_14.png" />
+    <None Include="res\NewWindowIcon_30.png" />
+    <None Include="res\NewWindowIcon_36.png" />
+    <None Include="res\NewWindowIcon_48.png" />
+    <None Include="res\Open Folder-24.png" />
+    <None Include="res\Open Folder-32.png" />
+    <None Include="res\opened_folder_16_16.png" />
+    <None Include="res\opened_folder_20_20.png" />
+    <None Include="res\opened_folder_24_24.png" />
+    <None Include="res\opened_folder_32_32.png" />
+    <None Include="res\open_fol.bmp" />
+    <None Include="res\Ditto2.ico" />
+    <None Include="res\open_folder_24.png" />
+    <None Include="res\open_folder_30.png" />
+    <None Include="res\open_folder_36.png" />
+    <None Include="res\open_folder_42.png" />
+    <None Include="res\open_folder_48.png" />
+    <None Include="res\return_16.png" />
+    <None Include="res\return_20.png" />
+    <None Include="res\return_24.png" />
+    <None Include="res\return_28.png" />
+    <None Include="res\return_32.png" />
+    <None Include="res\Search_16.png" />
+    <None Include="res\Search_20.png" />
+    <None Include="res\Search_24.png" />
+    <None Include="res\Search_28.png" />
+    <None Include="res\Search_32.png" />
+    <None Include="res\search_close.bmp" />
+    <None Include="res\search_close_125.bmp" />
+    <None Include="res\search_close_150.bmp" />
+    <None Include="res\search_close_16.png" />
+    <None Include="res\search_close_200.bmp" />
+    <None Include="res\search_normal.bmp" />
+    <None Include="res\search_normal_125.bmp" />
+    <None Include="res\search_normal_150.bmp" />
+    <None Include="res\search_normal_200.bmp" />
+    <None Include="res\shortcut.png" />
+    <None Include="res\Sticky_16_16.png" />
+    <None Include="res\Sticky_20_20.png" />
+    <None Include="res\Sticky_24_24.png" />
+    <None Include="res\Sticky_32_32.png" />
+    <None Include="res\system_menu_16_16.png" />
+    <None Include="res\system_menu_20_20.png" />
+    <None Include="res\system_menu_24_24.png" />
+    <None Include="res\system_menu_2_24.png" />
+    <None Include="res\system_menu_2_30.png" />
+    <None Include="res\system_menu_2_32_32.png" />
+    <None Include="res\system_menu_2_36.png" />
+    <None Include="res\system_menu_2_40_40.png" />
+    <None Include="res\system_menu_2_42.png" />
+    <None Include="res\system_menu_2_48.png" />
+    <None Include="res\system_menu_2_48_48.png" />
+    <None Include="res\system_menu_2_64_64.png" />
+    <None Include="res\system_menu_32_32.png" />
+    <None Include="res\Toolbar.bmp" />
+    <None Include="res\toolbar1.bmp" />
+    <CustomBuild Include="RulerRichEditCtrl\toolbar.bmp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">true</ExcludedFromBuild>
+    </CustomBuild>
+    <None Include="res\FILECOPY.AVI" />
+    <None Include="res\yellow_star_16_16.png" />
+    <None Include="res\yellow_star_20_20.png" />
+    <None Include="res\yellow_star_24_24.png" />
+    <None Include="res\yellow_star_32_32.png" />
+  </ItemGroup>
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <Midl Include="CP_Main.idl">
+      <MkTypLibCompatible Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</MkTypLibCompatible>
+      <TargetEnvironment Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Win32</TargetEnvironment>
+      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <HeaderFileName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(ProjectName)_i.h</HeaderFileName>
+      <InterfaceIdentifierFileName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(ProjectName)_i.c</InterfaceIdentifierFileName>
+      <GenerateStublessProxies Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</GenerateStublessProxies>
+      <TypeLibraryName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(IntDir)$(ProjectName).tlb</TypeLibraryName>
+      <MkTypLibCompatible Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</MkTypLibCompatible>
+      <MkTypLibCompatible Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">false</MkTypLibCompatible>
+      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <HeaderFileName Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">CP_Main_i.h</HeaderFileName>
+      <HeaderFileName Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">CP_Main_i.h</HeaderFileName>
+      <InterfaceIdentifierFileName Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">CP_Main_i.c</InterfaceIdentifierFileName>
+      <InterfaceIdentifierFileName Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">CP_Main_i.c</InterfaceIdentifierFileName>
+      <GenerateStublessProxies Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</GenerateStublessProxies>
+      <GenerateStublessProxies Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">true</GenerateStublessProxies>
+      <TypeLibraryName Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(IntDir)$(ProjectName).tlb</TypeLibraryName>
+      <TypeLibraryName Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">$(IntDir)$(ProjectName).tlb</TypeLibraryName>
+      <MkTypLibCompatible Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</MkTypLibCompatible>
+      <TargetEnvironment Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Win32</TargetEnvironment>
+      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <HeaderFileName Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">CP_Main_i.h</HeaderFileName>
+      <InterfaceIdentifierFileName Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">CP_Main_i.c</InterfaceIdentifierFileName>
+      <GenerateStublessProxies Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</GenerateStublessProxies>
+      <TypeLibraryName Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(IntDir)$(ProjectName).tlb</TypeLibraryName>
+      <MkTypLibCompatible Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</MkTypLibCompatible>
+      <MkTypLibCompatible Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">false</MkTypLibCompatible>
+      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <HeaderFileName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">CP_Main_i.h</HeaderFileName>
+      <HeaderFileName Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">CP_Main_i.h</HeaderFileName>
+      <InterfaceIdentifierFileName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">CP_Main_i.c</InterfaceIdentifierFileName>
+      <InterfaceIdentifierFileName Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">CP_Main_i.c</InterfaceIdentifierFileName>
+      <GenerateStublessProxies Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</GenerateStublessProxies>
+      <GenerateStublessProxies Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">true</GenerateStublessProxies>
+      <TypeLibraryName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)$(ProjectName).tlb</TypeLibraryName>
+      <TypeLibraryName Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">$(IntDir)$(ProjectName).tlb</TypeLibraryName>
+    </Midl>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="res\bmp00004.bmp" />
+    <Image Include="res\bmp00005.bmp" />
+    <Image Include="res\bmp00006.bmp" />
+    <Image Include="res\bmp00007.bmp" />
+    <Image Include="res\bmp00008.bmp" />
+    <Image Include="res\bmp00009.bmp" />
+    <Image Include="res\bmp00010.bmp" />
+    <Image Include="res\bmp00011.bmp" />
+    <Image Include="res\bmp00012.bmp" />
+    <Image Include="res\ChevronLeft_Black_36.png" />
+    <Image Include="res\ChevronLeft_Black_40.png" />
+    <Image Include="res\ChevronLeft_Black_44.png" />
+    <Image Include="res\ChevronLeft_Black_48.png" />
+    <Image Include="res\ChevronLeft_Black_52.png" />
+    <Image Include="res\ChevronLeft_Black_56.png" />
+    <Image Include="res\ChevronRight_Black_36.png" />
+    <Image Include="res\ChevronRight_Black_40.png" />
+    <Image Include="res\ChevronRight_Black_44.png" />
+    <Image Include="res\ChevronRight_Black_48.png" />
+    <Image Include="res\ChevronRight_Black_52.png" />
+    <Image Include="res\ChevronRight_Black_56.png" />
+    <Image Include="res\close_36.png" />
+    <Image Include="res\close_40.png" />
+    <Image Include="res\close_44.png" />
+    <Image Include="res\close_48.png" />
+    <Image Include="res\close_52.png" />
+    <Image Include="res\close_56.png" />
+    <Image Include="res\Ditto2_NoDb.ico" />
+    <Image Include="res\down_16.png" />
+    <Image Include="res\down_20.png" />
+    <Image Include="res\down_24.png" />
+    <Image Include="res\down_28.png" />
+    <Image Include="res\down_32.png" />
+    <Image Include="res\edit_wnd.bmp" />
+    <Image Include="res\icon3.ico" />
+    <Image Include="res\maximize_36.png" />
+    <Image Include="res\maximize_40.png" />
+    <Image Include="res\maximize_44.png" />
+    <Image Include="res\maximize_48.png" />
+    <Image Include="res\maximize_512.png" />
+    <Image Include="res\maximize_52.png" />
+    <Image Include="res\maximize_56.png" />
+    <Image Include="res\minimize_36.png" />
+    <Image Include="res\minimize_40.png" />
+    <Image Include="res\minimize_44.png" />
+    <Image Include="res\minimize_48.png" />
+    <Image Include="res\minimize_52.png" />
+    <Image Include="res\minimize_56.png" />
+    <Image Include="res\open_folder_54.png" />
+    <Image Include="res\open_folder_60.png" />
+    <Image Include="res\open_folder_66.png" />
+    <Image Include="res\open_folder_72.png" />
+    <Image Include="res\open_folder_78.png" />
+    <Image Include="res\open_folder_84.png" />
+    <Image Include="res\search_close_20.png" />
+    <Image Include="res\search_close_24.png" />
+    <Image Include="res\search_close_28.png" />
+    <Image Include="res\search_close_32.png" />
+    <Image Include="res\system_menu_54.png" />
+    <Image Include="res\system_menu_60.png" />
+    <Image Include="res\system_menu_66.png" />
+    <Image Include="res\system_menu_72.png" />
+    <Image Include="res\system_menu_78.png" />
+    <Image Include="res\system_menu_84.png" />
+    <Image Include="src\RulerRichEditCtrl\toolbar.bmp" />
+    <Image Include="src\RulerRichEditCtrl\toolbar_.bmp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+    <Import Project="packages\zlib-msvc-x86.1.2.11.8900\build\native\zlib-msvc-x86.targets" Condition="Exists('packages\zlib-msvc-x86.1.2.11.8900\build\native\zlib-msvc-x86.targets')" />
+    <Import Project="packages\zlib-msvc-x64.1.2.11.8900\build\native\zlib-msvc-x64.targets" Condition="Exists('packages\zlib-msvc-x64.1.2.11.8900\build\native\zlib-msvc-x64.targets')" />
+    <Import Project="packages\libpng-msvc-x64.1.6.33.8807\build\native\libpng-msvc-x64.targets" Condition="Exists('packages\libpng-msvc-x64.1.6.33.8807\build\native\libpng-msvc-x64.targets')" />
+    <Import Project="packages\libpng-msvc-x86.1.6.33.8807\build\native\libpng-msvc-x86.targets" Condition="Exists('packages\libpng-msvc-x86.1.6.33.8807\build\native\libpng-msvc-x86.targets')" />
+  </ImportGroup>
+  <ProjectExtensions>
+    <VisualStudio>
+      <UserProperties RESOURCE_FILE="CP_Main.rc" />
+    </VisualStudio>
+  </ProjectExtensions>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('packages\zlib-msvc-x86.1.2.11.8900\build\native\zlib-msvc-x86.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\zlib-msvc-x86.1.2.11.8900\build\native\zlib-msvc-x86.targets'))" />
+    <Error Condition="!Exists('packages\zlib-msvc-x64.1.2.11.8900\build\native\zlib-msvc-x64.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\zlib-msvc-x64.1.2.11.8900\build\native\zlib-msvc-x64.targets'))" />
+    <Error Condition="!Exists('packages\libpng-msvc-x64.1.6.33.8807\build\native\libpng-msvc-x64.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\libpng-msvc-x64.1.6.33.8807\build\native\libpng-msvc-x64.targets'))" />
+    <Error Condition="!Exists('packages\libpng-msvc-x86.1.6.33.8807\build\native\libpng-msvc-x86.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\libpng-msvc-x86.1.6.33.8807\build\native\libpng-msvc-x86.targets'))" />
+  </Target>
+</Project>
