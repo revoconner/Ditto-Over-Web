@@ -3,5 +3,6 @@
 !/Client/
 !/Client/*
 !/Ditto-webapp/
+/Ditto-webapp/.git_back/
 Client/Desktop.ini
 Client/bridge/bridge.log
