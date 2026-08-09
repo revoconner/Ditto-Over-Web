@@ -1,1 +1,3 @@
-A monorepo with modified Ditto Clipboard app and a python web server to serve and receive a clipboard manager to local devices. 
+A monorepo with modified Ditto (Clipboard manager for Windows) and a python web server to serve and receive clips on local devices via browser.
+
+[Ditto by sabrogden](https://github.com/sabrogden/Ditto)
