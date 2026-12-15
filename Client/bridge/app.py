@@ -8,7 +8,9 @@ Run with run.ps1, or directly:
     dwvenv\\Scripts\\python.exe app.py
 """
 
+import asyncio
 import ipaddress
+import json
 import logging
 from contextlib import asynccontextmanager
 from logging.handlers import RotatingFileHandler
@@ -17,7 +19,7 @@ import httpx
 import uvicorn
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 import config
@@ -68,17 +70,76 @@ def is_allowed(client_host):
     )
 
 
+class ClipWatcher:
+    """Watches Ditto's newest clip and fans changes out to /api/events subscribers.
+
+    A change is a new (id, date) pair at the top of history. The date is part of the key because Ditto's duplicate check can move an existing clip back to the top instead of creating a new id.
+    """
+
+    def __init__(self, client):
+        self.client = client
+        self.subscribers = set()
+        self.latest_key = None
+
+    def subscribe(self):
+        queue = asyncio.Queue(maxsize=16)
+        self.subscribers.add(queue)
+        log.info("event subscriber added, %d total", len(self.subscribers))
+        return queue
+
+    def unsubscribe(self, queue):
+        self.subscribers.discard(queue)
+        log.info("event subscriber removed, %d total", len(self.subscribers))
+
+    async def refresh(self):
+        """Returns the newest clip, or None when history is empty. Raises when Ditto is unreachable."""
+        response = await self.client.get("/api/clips", params={"limit": 1})
+        clips = response.json().get("clips") or []
+        if not clips:
+            return None
+
+        top = clips[0]
+        self.latest_key = (top.get("id"), top.get("date"))
+        return top
+
+    async def run(self):
+        while True:
+            await asyncio.sleep(config.EVENT_POLL_SECONDS)
+
+            if not self.subscribers:
+                continue
+
+            previous = self.latest_key
+            try:
+                top = await self.refresh()
+            except (httpx.HTTPError, ValueError):
+                # Ditto being down is reported by /api/health. Here it just means nothing to push.
+                continue
+
+            if top is None or self.latest_key == previous:
+                continue
+
+            for queue in list(self.subscribers):
+                # A subscriber that stopped reading loses its oldest event rather than blocking the rest.
+                if queue.full():
+                    queue.get_nowait()
+                queue.put_nowait(top)
+
+
 @asynccontextmanager
 async def lifespan(app):
-    """Owns the upstream HTTP client for the life of the process."""
+    """Owns the upstream HTTP client and the clip watcher for the life of the process."""
     app.state.client = httpx.AsyncClient(
         base_url=config.DITTO_BASE_URL,
         timeout=config.UPSTREAM_TIMEOUT,
     )
+    app.state.watcher = ClipWatcher(app.state.client)
+    watcher_task = asyncio.create_task(app.state.watcher.run())
     log.info("bridge starting, upstream %s", config.DITTO_BASE_URL)
     try:
         yield
     finally:
+        watcher_task.cancel()
         await app.state.client.aclose()
         log.info("bridge stopped")
 
@@ -132,6 +193,46 @@ async def health(request: Request):
     except httpx.HTTPError as exc:
         # The bridge itself is fine, so this is a 200 with a truthful body rather than a 503.
         return {"ok": True, "bridge": "up", "ditto": "down", "detail": str(exc)}
+
+
+@app.get("/api/events")
+async def events(request: Request):
+    """Server-sent events. Sends the newest clip on connect, then again whenever it changes.
+
+    Each event is one `data:` line holding the same clip object the list endpoint returns. Sending the current clip on connect lets a client that was asleep or offline catch up by comparing it with the last one it saw.
+    """
+    watcher = request.app.state.watcher
+
+    def encode(clip):
+        return "data: {0}\n\n".format(json.dumps(clip, separators=(",", ":")))
+
+    async def stream():
+        queue = watcher.subscribe()
+        try:
+            try:
+                top = await watcher.refresh()
+            except (httpx.HTTPError, ValueError):
+                top = None
+
+            if top is not None:
+                yield encode(top)
+
+            while True:
+                try:
+                    clip = await asyncio.wait_for(queue.get(), timeout=config.EVENT_KEEPALIVE_SECONDS)
+                except asyncio.TimeoutError:
+                    yield ": keepalive\n\n"
+                    continue
+
+                yield encode(clip)
+        finally:
+            watcher.unsubscribe(queue)
+
+    return StreamingResponse(
+        stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache"},
+    )
 
 
 @app.get("/api/clips")
@@ -270,6 +371,7 @@ def main():
             # every uvicorn line including the bind address is lost under pythonw.exe.
             log_config=None,
             log_level="info",
+            timeout_graceful_shutdown=config.SHUTDOWN_GRACE_SECONDS,
         )
     except SystemExit:
         raise

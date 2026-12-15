@@ -74,6 +74,15 @@ MAX_IMAGE_BYTES = 64 * 1024 * 1024
 # Decoding a large PNG and converting it to a DIB takes noticeably longer than a text insert.
 IMAGE_TIMEOUT = 30.0
 
+# The push stream at /api/events. Ditto has no change notification on its loopback surface, so the bridge asks it for the newest clip at this interval and pushes to subscribers when it changes. Only runs while at least one client is subscribed.
+EVENT_POLL_SECONDS = 0.5
+
+# Seconds of silence before the stream sends a comment line, so a client can tell a quiet clipboard from a dead connection.
+EVENT_KEEPALIVE_SECONDS = 15.0
+
+# An open event stream never finishes on its own, so without a limit uvicorn would wait on it forever at shutdown.
+SHUTDOWN_GRACE_SECONDS = 3
+
 # Default and ceiling for how many clips a list request may return.
 DEFAULT_CLIP_LIMIT = 50
 MAX_CLIP_LIMIT = 500
